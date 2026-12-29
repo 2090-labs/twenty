@@ -49,10 +49,11 @@ const StyledWindow = styled.aside`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  height: min(880px, calc(100dvh - 64px));
+  /* Viewport units do not shrink with the interface scale, so divide by it */
+  height: min(880px, calc(100dvh / var(--t-zoom, 1) - 64px));
   overflow: hidden;
   position: relative;
-  width: min(1040px, calc(100vw - 96px));
+  width: min(1040px, calc(100vw / var(--t-zoom, 1) - 96px));
 `;
 
 const StyledModalContainer = styled.div`

@@ -12,7 +12,7 @@
   align-items: center;
   display: inline-flex;
   gap: var(--t-spacing-1);
-  block-size: calc(var(--t-spacing-3) + 2 * var(--t-spacing-1));
+  block-size: var(--t-spacing-6);
   max-inline-size: var(--tw-chip-max-width, var(--tw-chip-default-max-width));
   padding-block: var(--t-spacing-1);
   padding-inline: var(--tw-chip-padding-start) var(--tw-chip-padding-end);
