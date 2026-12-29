@@ -70,7 +70,7 @@ export const HeaderIdentifier = ({
   icon,
   iconColor,
   hasIconTile = true,
-  fontSize = 'md',
+  fontSize = 'lg',
   title,
   label,
 }: HeaderIdentifierProps) => {

@@ -37,10 +37,12 @@ const StyledLeftSection = styled.div`
   display: flex;
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 `;
 
 const StyledRightSection = styled.div`
   display: flex;
+  flex-shrink: 0;
   font-weight: ${themeCssVariables.font.weight.regular};
   gap: ${themeCssVariables.spacing[2]};
 `;

@@ -21,7 +21,7 @@ const StyledTableCell = styled.div<TableCellProps>`
   cursor: ${({ clickable }) => (clickable ? 'pointer' : 'inherit')};
   display: flex;
   gap: ${({ gap }) => gap ?? 'normal'};
-  height: ${({ height }) => height ?? themeCssVariables.spacing[8]};
+  height: ${({ height }) => height ?? themeCssVariables.spacing[10]};
   justify-content: ${({ align }) =>
     align === 'right'
       ? 'flex-end'
