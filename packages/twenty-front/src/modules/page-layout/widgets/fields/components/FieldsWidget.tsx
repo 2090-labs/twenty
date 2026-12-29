@@ -21,29 +21,38 @@ import { type FieldsConfiguration } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
+// Fields sit on a white card inside a grey panel. Without a section the card draws its own grey surround.
 const StyledPropertyBox = styled.div<{ isInSection: boolean }>`
   align-self: stretch;
-  border-radius: ${themeCssVariables.border.radius.sm};
+  background: ${themeCssVariables.background.primary};
+  border-radius: ${themeCssVariables.border.radius.md};
+  box-shadow: ${({ isInSection }) =>
+    isInSection
+      ? 'none'
+      : `0 0 0 ${themeCssVariables.spacing[3]} ${themeCssVariables.background.secondary}`};
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[2]};
-  padding-bottom: ${({ isInSection }) =>
-    isInSection ? '0' : themeCssVariables.spacing[3]};
-  padding-top: ${({ isInSection }) =>
-    isInSection ? themeCssVariables.spacing[2] : themeCssVariables.spacing[3]};
+  gap: ${themeCssVariables.spacing[1]};
+  margin: ${({ isInSection }) =>
+    isInSection
+      ? `${themeCssVariables.spacing[2]} 0 0`
+      : themeCssVariables.spacing[3]};
+  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
 `;
 
 const StyledInlineFieldsPropertyBox = styled.div<{
   hasMoreGroup: boolean;
 }>`
   align-self: stretch;
-  border-radius: ${themeCssVariables.border.radius.sm};
+  background: ${themeCssVariables.background.primary};
+  border-radius: ${themeCssVariables.border.radius.md};
+  box-shadow: 0 0 0 ${themeCssVariables.spacing[3]}
+    ${themeCssVariables.background.secondary};
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[2]};
-  padding-bottom: ${({ hasMoreGroup }) =>
-    hasMoreGroup ? themeCssVariables.spacing[3] : '0'};
-  padding-top: 0;
+  gap: ${themeCssVariables.spacing[1]};
+  margin: ${themeCssVariables.spacing[3]};
+  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
 `;
 
 type FieldsWidgetProps = {

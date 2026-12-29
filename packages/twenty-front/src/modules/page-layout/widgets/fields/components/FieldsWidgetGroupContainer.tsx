@@ -5,16 +5,20 @@ import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
+// A section is a grey panel with its name on top and the fields on a white card inside.
 const StyledGroup = styled.div<{ isSection: boolean }>`
-  padding-bottom: ${({ isSection }) =>
-    isSection ? themeCssVariables.spacing[4] : '0'};
-  padding-inline: ${({ isSection }) =>
-    isSection ? 'var(--widget-card-padding-inline)' : '0'};
-  padding-top: ${({ isSection }) =>
-    isSection ? themeCssVariables.spacing[1] : '0'};
+  background: ${({ isSection }) =>
+    isSection ? themeCssVariables.background.secondary : 'transparent'};
+  border-radius: ${themeCssVariables.border.radius.lg};
+  margin: ${({ isSection }) =>
+    isSection
+      ? `0 var(--widget-card-padding-inline) ${themeCssVariables.spacing[3]}`
+      : '0'};
+  padding: ${({ isSection }) =>
+    isSection ? themeCssVariables.spacing[3] : '0'};
 
   &:first-of-type {
-    padding-top: ${({ isSection }) =>
+    margin-top: ${({ isSection }) =>
       isSection ? 'var(--widget-card-title-padding-top)' : '0'};
   }
 `;
@@ -44,7 +48,8 @@ const StyledTitleLabel = styled.div<{ isSection: boolean }>`
     isSection
       ? themeCssVariables.font.color.primary
       : themeCssVariables.font.color.tertiary};
-  font-weight: ${themeCssVariables.font.weight.medium};
+  font-size: ${themeCssVariables.font.size.md};
+  font-weight: ${themeCssVariables.font.weight.semiBold};
 `;
 
 type FieldsWidgetGroupContainerProps = {

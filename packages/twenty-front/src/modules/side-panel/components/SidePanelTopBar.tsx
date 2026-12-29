@@ -33,15 +33,16 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 const StyledInputContainer = styled.div<{ isMobile: boolean }>`
   align-items: center;
-  background-color: ${themeCssVariables.background.secondary};
+  background-color: ${themeCssVariables.background.primary};
   border: none;
-  border-bottom: 1px solid ${themeCssVariables.border.color.medium};
+  border-bottom: 1px solid ${themeCssVariables.border.color.light};
   border-radius: 0;
   box-sizing: border-box;
 
   display: flex;
   flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.lg};
+  font-weight: ${themeCssVariables.font.weight.semiBold};
   gap: ${themeCssVariables.spacing[4]};
   height: ${({ isMobile }) =>
     isMobile ? SIDE_PANEL_TOP_BAR_HEIGHT_MOBILE : SIDE_PANEL_TOP_BAR_HEIGHT}px;
@@ -50,7 +51,7 @@ const StyledInputContainer = styled.div<{ isMobile: boolean }>`
 
   outline: none;
   overflow: hidden;
-  padding: 0 ${themeCssVariables.spacing[2]};
+  padding: 0 ${themeCssVariables.spacing[4]};
   position: relative;
 `;
 
