@@ -51,6 +51,11 @@
   &[data-size='sm'] {
     block-size: var(--tw-button-size, var(--t-spacing-6));
   }
+  // A small button with a word in it stays a comfortable target; only icon buttons go down to 24px.
+  &[data-size='sm']:not([data-icon-size]) {
+    block-size: var(--tw-button-size, var(--t-spacing-8));
+    padding-inline: var(--tw-button-padding-inline, var(--t-spacing-3));
+  }
   &[data-full-width] {
     inline-size: 100%;
   }
@@ -175,6 +180,28 @@ $colors: (
       --tw-button-background: #{map.get($tokens, soft)};
       --tw-button-hover: #{map.get($tokens, soft-hover)};
     }
+  }
+}
+
+// The main action: warm orange with ink text, the one place the accent is loud.
+.button[data-color='accent'][data-variant='solid'] {
+  --tw-button-background: var(--t-accent-accent8);
+  --tw-button-border: transparent;
+  --tw-button-color: var(--t-font-color-primary);
+  --tw-button-hover: var(--t-accent-accent7);
+  --tw-button-active: color-mix(in srgb, var(--t-accent-accent8) 88%, black);
+
+  background-image: linear-gradient(
+    var(--t-accent-accent7),
+    var(--t-accent-accent8)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 8px 18px -10px rgb(240 130 62 / 90%);
+
+  &:hover,
+  &:active {
+    background-image: none;
   }
 }
 
