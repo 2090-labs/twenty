@@ -152,15 +152,7 @@ html .navigation-drawer-item.navigation-drawer-item[aria-current='page'] {
   background: var(--t-background-primary-inverted);
 }
 
-/* One icon colour in the menu: several colours there outshout the page */
-.navigation-drawer-item svg {
-  stroke: var(--t-font-color-secondary);
-}
-
-.navigation-drawer-item:hover svg {
-  stroke: var(--t-font-color-primary);
-}
-
+/* Menu icons keep the colour chosen for them; on the open row they turn white with the text */
 .navigation-drawer-item[aria-current='page'] svg {
   stroke: var(--t-font-color-inverted);
 }

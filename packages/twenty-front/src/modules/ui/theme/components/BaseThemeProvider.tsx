@@ -1,4 +1,5 @@
 import { type JSX, createContext } from 'react';
+import { isWorkspaceAccentColor } from 'twenty-shared/workspace';
 
 // Christmas: remove with the theme
 import { ChristmasTheme } from '@/christmas/components/ChristmasTheme';
@@ -8,8 +9,10 @@ import { SalesfarceTheme } from '@/salesfarce/components/SalesfarceTheme';
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
 import { UI_SCALE_MULTIPLIERS } from '@/ui/theme/constants/UiScaleMultipliers';
 import { getEffectiveUiScale } from '@/ui/theme/utils/getEffectiveUiScale';
+import { useSystemColorScheme } from '@/ui/theme/hooks/useSystemColorScheme';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
 import { persistedUiScaleStepState } from '@/ui/theme/states/persistedUiScaleStepState';
+import { persistedWorkspaceAccentColorState } from '@/ui/theme/states/persistedWorkspaceAccentColorState';
 import { persistedWorkspaceUiScaleState } from '@/ui/theme/states/persistedWorkspaceUiScaleState';
 import { WorkspaceAccentColorPersistEffect } from '@/ui/theme/effect-components/WorkspaceAccentColorPersistEffect';
 import { WorkspaceUiScalePersistEffect } from '@/ui/theme/effect-components/WorkspaceUiScalePersistEffect';
@@ -27,7 +30,7 @@ export const ThemeSchemeContext = createContext<(theme: ColorScheme) => void>(
 );
 
 export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
-  const [, setPersistedColorScheme] = useAtomState(
+  const [persistedColorScheme, setPersistedColorScheme] = useAtomState(
     persistedColorSchemeState,
   );
   const persistedUiScaleStep = useAtomStateValue(persistedUiScaleStepState);
@@ -35,6 +38,9 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   const salesfarceIsActive = useAtomStateValue(salesfarceIsActiveState);
   // Christmas: remove with the theme
   const christmasIsActive = useAtomStateValue(christmasIsActiveState);
+  const persistedWorkspaceAccentColor = useAtomStateValue(
+    persistedWorkspaceAccentColorState,
+  );
   const persistedWorkspaceUiScale = useAtomStateValue(
     persistedWorkspaceUiScaleState,
   );
@@ -42,6 +48,11 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
     memberUiScale: persistedUiScaleStep,
     workspaceUiScale: persistedWorkspaceUiScale,
   });
+  const systemColorScheme = useSystemColorScheme();
+  const effectiveColorScheme =
+    persistedColorScheme === 'System'
+      ? systemColorScheme
+      : persistedColorScheme;
 
   return (
     <ThemeSchemeContext.Provider value={setPersistedColorScheme}>
@@ -52,10 +63,22 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
       <WorkspaceAccentColorPersistEffect />
       <WorkspaceUiScalePersistEffect />
       <ThemeProvider
-        // The design is light only, whatever the device or the member's old setting says
-        colorScheme="light"
-        // One accent, the design's own: a workspace's saved accent colour is not applied
-        accentColor={undefined}
+        // Salesfarce: on removal, drop "&& !salesfarceIsActive"
+        // Christmas: on removal, drop "|| christmasIsActive"
+        colorScheme={
+          (effectiveColorScheme === 'Dark' && !salesfarceIsActive) ||
+          christmasIsActive
+            ? 'dark'
+            : 'light'
+        }
+        // Christmas: on removal, drop "&& !christmasIsActive"
+        accentColor={
+          isWorkspaceAccentColor(persistedWorkspaceAccentColor) &&
+          !salesfarceIsActive &&
+          !christmasIsActive
+            ? persistedWorkspaceAccentColor
+            : undefined
+        }
         scale={UI_SCALE_MULTIPLIERS[uiScale]}
       >
         {children}
