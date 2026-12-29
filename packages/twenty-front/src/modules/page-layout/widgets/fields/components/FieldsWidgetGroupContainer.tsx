@@ -16,6 +16,8 @@ const StyledGroup = styled.div<{ isSection: boolean }>`
       : '0'};
   padding: ${({ isSection }) =>
     isSection ? themeCssVariables.spacing[3] : '0'};
+  /* The section root asks for full width; with side margins that would run past the edge */
+  width: ${({ isSection }) => (isSection ? 'auto' : '100%')};
 
   &:first-of-type {
     margin-top: ${({ isSection }) =>
