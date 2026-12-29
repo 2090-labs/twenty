@@ -19,6 +19,8 @@ const StyledNavigationDrawerItemBreadcrumbContainer = styled.div<{
       ? themeCssVariables.spacing['1.5']
       : `calc(${themeCssVariables.spacing[2]} - ${themeCssVariables.spacing['0.5']} / 4)`};
   position: relative;
+  // The indent already says what is inside a folder
+  visibility: hidden;
   width: 9px;
 
   [data-dnd-dragging] & {

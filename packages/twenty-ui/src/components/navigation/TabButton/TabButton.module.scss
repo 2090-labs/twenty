@@ -1,25 +1,14 @@
 .button.button {
-  --tw-tabs-color: var(--t-font-color-primary);
-
-  background: var(--t-background-secondary);
-  block-size: var(--t-spacing-8);
+  background: transparent;
+  block-size: auto;
   border: 0;
-  border-radius: var(--t-border-radius-sm);
-  color: var(--t-font-color-primary);
-  font-weight: var(--t-font-weight-medium);
+  border-radius: 0;
+  color: var(--tw-tabs-color);
   opacity: 1;
-  padding: 0 var(--t-spacing-1);
-  transition: background 150ms ease;
+  padding: 0;
 
   &:hover,
   &:active {
-    background: var(--t-background-tertiary);
-  }
-
-  &[data-active] {
-    --tw-tabs-color: var(--t-font-color-inverted);
-
-    background: var(--t-background-primary-inverted);
-    color: var(--t-font-color-inverted);
+    background: transparent;
   }
 }

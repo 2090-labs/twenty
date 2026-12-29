@@ -50,15 +50,24 @@ const StyledTitle = styled.div<{ titleColor?: string }>`
   color: ${({ titleColor }) =>
     titleColor ?? themeCssVariables.font.color.primary};
   display: flex;
-  font-size: ${themeCssVariables.font.size.md};
+  font-size: ${themeCssVariables.font.size.xl};
   font-weight: ${themeCssVariables.font.weight.semiBold};
-  gap: ${themeCssVariables.spacing[1]};
+  gap: ${themeCssVariables.spacing[2]};
+  letter-spacing: -0.02em;
+  line-height: ${themeCssVariables.spacing[8]};
   min-width: 0;
+
+  @media (max-width: 768px) {
+    font-size: ${themeCssVariables.font.size.lg};
+    line-height: ${themeCssVariables.spacing[6]};
+  }
 `;
 
 const StyledCenteredTitle = styled(StyledTitle)`
+  font-size: ${themeCssVariables.font.size.lg};
   grid-column: 2;
   justify-content: center;
+  line-height: ${themeCssVariables.spacing[6]};
   justify-self: stretch;
   max-width: 100%;
   min-width: 0;

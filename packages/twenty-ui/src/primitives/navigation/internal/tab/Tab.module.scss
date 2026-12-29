@@ -17,7 +17,7 @@
   position: relative;
 
   &::after {
-    background: var(--t-border-color-light);
+    background: transparent;
     block-size: 1px;
     content: '';
     inset-block-end: 0;
@@ -41,9 +41,10 @@
 }
 
 .tab {
-  --tw-tabs-color: var(--t-font-color-secondary);
-  --tw-tabs-icon-color: var(--tw-tabs-color);
-  --tw-tabs-background: transparent;
+  // Tabs are chips: grey at rest, black when open
+  --tw-tabs-color: var(--t-font-color-primary);
+  --tw-tabs-icon-color: var(--t-font-color-secondary);
+  --tw-tabs-background: var(--t-background-secondary);
   --tw-tabs-padding-block: var(--t-spacing-1);
   --tw-tabs-padding-inline: var(--t-spacing-2);
 
@@ -96,14 +97,14 @@
     cursor: default;
   }
 
-  &[data-active] {
-    --tw-tabs-color: var(--t-font-color-primary);
-    --tw-tabs-icon-color: var(--tw-tabs-color);
+  &[data-active],
+  &[data-active]:hover:not([data-disabled]),
+  &[data-variant='filled'][data-active] {
+    --tw-tabs-color: var(--t-font-color-inverted);
+    --tw-tabs-icon-color: var(--t-font-color-inverted);
+    --tw-tabs-background: var(--t-background-primary-inverted);
   }
 
-  &[data-variant='filled'][data-active] {
-    --tw-tabs-background: var(--t-background-tertiary);
-  }
 
   &[data-orientation='vertical'] {
     justify-content: flex-start;
@@ -113,7 +114,8 @@
 .content {
   align-items: center;
   background: var(--tw-tabs-background);
-  border-radius: var(--t-border-radius-md);
+  border-radius: var(--t-border-radius-sm);
+  transition: background 150ms ease;
   display: flex;
   gap: var(--t-spacing-1);
   inline-size: 100%;
@@ -161,6 +163,7 @@
 }
 
 .indicator {
+  display: none;
   --tw-tabs-indicator-offset: var(--active-tab-left);
 
   background: var(--t-border-color-inverted);

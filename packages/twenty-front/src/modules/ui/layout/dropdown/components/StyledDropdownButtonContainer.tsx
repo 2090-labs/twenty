@@ -7,34 +7,32 @@ type StyledDropdownButtonProps = {
   transparentBackground?: boolean;
 };
 
+// The current view reads as a black chip: it is the one thing in the row that says where you are.
 export const StyledDropdownButtonContainer = styled.div<StyledDropdownButtonProps>`
   align-items: center;
-  background: ${({ isUnfolded, transparentBackground }) =>
+  background: ${({ transparentBackground }) =>
     transparentBackground
       ? 'none'
-      : isUnfolded
-        ? themeCssVariables.background.transparent.light
-        : themeCssVariables.background.primary};
-  border-radius: ${themeCssVariables.border.radius.md};
-  color: ${({ isActive }) =>
-    isActive
-      ? themeCssVariables.accent.accent9
-      : themeCssVariables.font.color.secondary};
+      : themeCssVariables.background.primaryInverted};
+  border-radius: ${themeCssVariables.border.radius.sm};
+  box-sizing: border-box;
+  color: ${({ transparentBackground }) =>
+    transparentBackground
+      ? themeCssVariables.font.color.secondary
+      : themeCssVariables.font.color.inverted};
   cursor: pointer;
   display: flex;
-
-  padding: ${themeCssVariables.spacing[1]};
-  padding-left: ${themeCssVariables.spacing[1]};
-
-  padding-right: ${themeCssVariables.spacing[2]};
+  height: ${themeCssVariables.spacing[8]};
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 ${themeCssVariables.spacing[3]} 0 ${themeCssVariables.spacing[2]};
+  transition: background 150ms ease;
   user-select: none;
 
   &:hover {
-    background: ${({ isUnfolded, transparentBackground }) =>
+    background: ${({ transparentBackground }) =>
       transparentBackground
         ? 'transparent'
-        : isUnfolded
-          ? themeCssVariables.background.transparent.medium
-          : themeCssVariables.background.transparent.light};
+        : themeCssVariables.background.primaryInvertedHover};
   }
 `;

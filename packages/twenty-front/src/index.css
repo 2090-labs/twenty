@@ -146,3 +146,21 @@ button:focus-visible,
   margin-left: auto;
   stroke: var(--t-font-color-light);
 }
+
+/* The open screen stays black when the pointer is over its row */
+html .navigation-drawer-item.navigation-drawer-item[aria-current='page'] {
+  background: var(--t-background-primary-inverted);
+}
+
+/* One icon colour in the menu: several colours there outshout the page */
+.navigation-drawer-item svg {
+  stroke: var(--t-font-color-secondary);
+}
+
+.navigation-drawer-item:hover svg {
+  stroke: var(--t-font-color-primary);
+}
+
+.navigation-drawer-item[aria-current='page'] svg {
+  stroke: var(--t-font-color-inverted);
+}

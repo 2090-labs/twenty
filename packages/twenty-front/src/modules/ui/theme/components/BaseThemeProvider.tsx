@@ -1,5 +1,4 @@
 import { type JSX, createContext } from 'react';
-import { isWorkspaceAccentColor } from 'twenty-shared/workspace';
 
 // Christmas: remove with the theme
 import { ChristmasTheme } from '@/christmas/components/ChristmasTheme';
@@ -11,7 +10,6 @@ import { UI_SCALE_MULTIPLIERS } from '@/ui/theme/constants/UiScaleMultipliers';
 import { getEffectiveUiScale } from '@/ui/theme/utils/getEffectiveUiScale';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
 import { persistedUiScaleStepState } from '@/ui/theme/states/persistedUiScaleStepState';
-import { persistedWorkspaceAccentColorState } from '@/ui/theme/states/persistedWorkspaceAccentColorState';
 import { persistedWorkspaceUiScaleState } from '@/ui/theme/states/persistedWorkspaceUiScaleState';
 import { WorkspaceAccentColorPersistEffect } from '@/ui/theme/effect-components/WorkspaceAccentColorPersistEffect';
 import { WorkspaceUiScalePersistEffect } from '@/ui/theme/effect-components/WorkspaceUiScalePersistEffect';
@@ -37,9 +35,6 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   const salesfarceIsActive = useAtomStateValue(salesfarceIsActiveState);
   // Christmas: remove with the theme
   const christmasIsActive = useAtomStateValue(christmasIsActiveState);
-  const persistedWorkspaceAccentColor = useAtomStateValue(
-    persistedWorkspaceAccentColorState,
-  );
   const persistedWorkspaceUiScale = useAtomStateValue(
     persistedWorkspaceUiScaleState,
   );
@@ -59,14 +54,8 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
       <ThemeProvider
         // The design is light only, whatever the device or the member's old setting says
         colorScheme="light"
-        // Christmas: on removal, drop "&& !christmasIsActive"
-        accentColor={
-          isWorkspaceAccentColor(persistedWorkspaceAccentColor) &&
-          !salesfarceIsActive &&
-          !christmasIsActive
-            ? persistedWorkspaceAccentColor
-            : undefined
-        }
+        // One accent, the design's own: a workspace's saved accent colour is not applied
+        accentColor={undefined}
         scale={UI_SCALE_MULTIPLIERS[uiScale]}
       >
         {children}

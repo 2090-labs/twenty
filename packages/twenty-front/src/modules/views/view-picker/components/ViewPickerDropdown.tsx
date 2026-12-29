@@ -31,11 +31,12 @@ const StyledIconContainer = styled.span`
 
 const StyledDropdownLabelAdornments = styled.span`
   align-items: center;
-  color: ${themeCssVariables.grayScale.gray8};
+  color: inherit;
   display: flex;
   flex-shrink: 0;
   gap: ${themeCssVariables.spacing[1]};
   margin-left: ${themeCssVariables.spacing[1]};
+  opacity: 0.7;
 `;
 
 const StyledViewName = styled.span`
