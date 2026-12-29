@@ -5,14 +5,18 @@ import { themeCssVariables } from 'twenty-ui/theme';
 const StyledBoardCard = styled.div<{
   isDragging?: boolean;
 }>`
-  --record-card-background-color: ${themeCssVariables.background.secondary};
+  --record-card-background-color: ${themeCssVariables.background.primary};
 
   background-color: var(--record-card-background-color);
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.sm};
+  border: 1px solid ${themeCssVariables.border.color.light};
+  border-radius: ${themeCssVariables.border.radius.md};
+  box-shadow: ${themeCssVariables.boxShadow.light};
   color: ${themeCssVariables.font.color.primary};
   cursor: pointer;
   opacity: ${({ isDragging }) => (isDragging ? DRAG_SOURCE_OPACITY : 1)};
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 
   width: 100%;
 
@@ -21,7 +25,9 @@ const StyledBoardCard = styled.div<{
   }
 
   &[data-focused='true'] {
-    --record-card-background-color: ${themeCssVariables.background.tertiary};
+    --record-card-background-color: ${themeCssVariables.background.primary};
+
+    border-color: ${themeCssVariables.accent.accent8};
   }
 
   &[data-active='true'] {

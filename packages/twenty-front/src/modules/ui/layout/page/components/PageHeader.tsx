@@ -39,18 +39,25 @@ const StyledLeftContainer = styled.div`
 const StyledTitleContainer = styled.div`
   align-items: center;
   display: flex;
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
+  font-size: ${themeCssVariables.font.size.xl};
+  font-weight: ${themeCssVariables.font.weight.semiBold};
+  letter-spacing: -0.02em;
+  line-height: ${themeCssVariables.spacing[8]};
   margin-right: ${themeCssVariables.spacing[1]};
   overflow: hidden;
   width: 100%;
+
+  @media (max-width: 768px) {
+    font-size: ${themeCssVariables.font.size.lg};
+    line-height: ${themeCssVariables.spacing[6]};
+  }
 `;
 
 const StyledTopBarIconStyledTitleContainer = styled.div`
   align-items: center;
   display: flex;
   flex-direction: row;
-  gap: ${themeCssVariables.spacing[1]};
+  gap: ${themeCssVariables.spacing[3]};
   overflow: hidden;
   width: 100%;
 `;

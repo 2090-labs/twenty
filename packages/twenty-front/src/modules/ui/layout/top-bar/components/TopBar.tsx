@@ -11,11 +11,10 @@ type TopBarProps = {
 };
 
 const StyledContainer = styled.div`
-  border-bottom: 1px solid ${themeCssVariables.border.color.light};
   display: flex;
   flex-direction: column;
 
-  margin-left: ${themeCssVariables.spacing[2]};
+  margin-left: ${themeCssVariables.spacing[4]};
 `;
 
 const StyledTopBar = styled.div`
@@ -26,10 +25,10 @@ const StyledTopBar = styled.div`
   display: flex;
   flex-direction: row;
   font-weight: ${themeCssVariables.font.weight.medium};
-  height: 39px;
+  height: ${themeCssVariables.spacing[12]};
   justify-content: space-between;
   margin-left: ${themeCssVariables.spacing[1]};
-  padding-right: ${themeCssVariables.spacing[2]};
+  padding-right: ${themeCssVariables.spacing[4]};
 
   z-index: 7;
 `;
@@ -43,7 +42,7 @@ const StyledLeftSection = styled.div`
 const StyledRightSection = styled.div`
   display: flex;
   font-weight: ${themeCssVariables.font.weight.regular};
-  gap: ${themeCssVariables.betweenSiblingsGap};
+  gap: ${themeCssVariables.spacing[2]};
 `;
 
 export const TopBar = ({

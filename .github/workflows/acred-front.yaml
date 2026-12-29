@@ -76,9 +76,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
-      - name: Install what the front end needs
+      - name: Install everything, as the upstream type check does
         run: |
           yarn config set enableScripts false
-          yarn workspaces focus twenty-monorepo twenty-front twenty-front-component-renderer twenty-ui twenty-shared twenty-sdk twenty-client-sdk
+          yarn install --immutable
       - run: npx nx generateTokens twenty-ui
       - run: npx nx typecheck twenty-front

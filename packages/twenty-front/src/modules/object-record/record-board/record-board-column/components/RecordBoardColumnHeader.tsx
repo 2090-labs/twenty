@@ -73,7 +73,7 @@ const StyledHeaderActions = styled.div`
 `;
 
 const StyledHeaderContainer = styled.div`
-  background: ${themeCssVariables.background.primary};
+  background: transparent;
   display: flex;
   justify-content: space-between;
   width: 100%;
@@ -86,7 +86,12 @@ const StyledLeftContainer = styled.div`
 `;
 
 const StyledColumn = styled.div`
-  background-color: ${themeCssVariables.background.primary};
+  background-clip: padding-box;
+  background-color: ${themeCssVariables.background.secondary};
+  border: 0 solid transparent;
+  border-radius: ${themeCssVariables.border.radius.xl}
+    ${themeCssVariables.border.radius.xl} 0 0;
+  border-width: 0 ${themeCssVariables.spacing[1]};
   display: flex;
   flex-direction: column;
   max-width: var(
@@ -98,13 +103,10 @@ const StyledColumn = styled.div`
     ${RECORD_BOARD_COLUMN_WIDTH}px
   );
 
-  padding: ${themeCssVariables.spacing[2]};
+  padding: ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[3]}
+    ${themeCssVariables.spacing[2]};
 
   position: relative;
-
-  &[data-has-left-border='true'] {
-    border-left: 1px solid ${themeCssVariables.border.color.light};
-  }
 `;
 
 const StyledTagContainer = styled.div`

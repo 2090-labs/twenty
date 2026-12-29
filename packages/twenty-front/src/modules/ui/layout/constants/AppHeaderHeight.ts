@@ -1,1 +1,1 @@
-export const APP_HEADER_HEIGHT = 48;
+export const APP_HEADER_HEIGHT = 64;

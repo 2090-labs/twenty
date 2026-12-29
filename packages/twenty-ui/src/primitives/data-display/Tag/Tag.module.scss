@@ -3,14 +3,14 @@
   box-sizing: content-box;
   align-items: center;
   background: var(--tw-tag-background);
-  border-radius: var(--t-border-radius-sm-round);
+  border-radius: var(--t-border-radius-pill);
   corner-shape: round;
   color: var(--tw-tag-text);
   display: inline-flex;
   font-family: inherit;
-  font-size: var(--t-font-size-md);
-  font-weight: var(--t-font-weight-regular);
-  block-size: var(--t-spacing-5);
+  font-size: var(--t-font-size-sm);
+  font-weight: var(--t-font-weight-medium);
+  block-size: var(--t-spacing-6);
   margin: 0;
   overflow: hidden;
   padding: 0 var(--t-spacing-2);

@@ -6,7 +6,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 const StyledCell = styled.div`
   background: ${themeCssVariables.background.primary};
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
-  border-right: 1px solid ${themeCssVariables.border.color.light};
+  border-right: 1px solid transparent;
   color: ${themeCssVariables.font.color.primary};
   padding: 0;
   text-align: left;

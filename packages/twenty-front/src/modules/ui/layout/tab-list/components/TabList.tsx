@@ -22,21 +22,13 @@ import { TabListSelectionSyncEffect } from '@/ui/layout/tab-list/components/TabL
 
 const StyledContainer = styled.div`
   box-sizing: border-box;
+  align-items: center;
   display: flex;
   height: ${TAB_LIST_HEIGHT};
   position: relative;
   user-select: none;
   width: 100%;
 
-  &::after {
-    background-color: ${themeCssVariables.border.color.light};
-    bottom: 0;
-    content: '';
-    height: 1px;
-    left: 0;
-    position: absolute;
-    right: 0;
-  }
 `;
 
 const StyledInnerContainer = styled.div<{ $centerTabs: boolean }>`
