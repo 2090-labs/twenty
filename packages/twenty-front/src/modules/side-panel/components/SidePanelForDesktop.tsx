@@ -1,98 +1,58 @@
-import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
 import { SidePanelRouter } from '@/side-panel/components/SidePanelRouter';
 import { SidePanelWidthEffect } from '@/side-panel/components/SidePanelWidthEffect';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
-import { SIDE_PANEL_CONSTRAINTS } from '@/side-panel/constants/SidePanelConstraints';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { sidePanelSlideOffsetState } from '@/side-panel/states/sidePanelSlideOffsetState';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import {
-  SIDE_PANEL_WIDTH_VAR,
-  sidePanelWidthState,
-} from '@/side-panel/states/sidePanelWidthState';
+import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
+import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
 import { DialogContainerContext } from '@/ui/layout/dialog/contexts/DialogContainerContext';
-import { ResizeHandle } from 'twenty-ui/primitives/layout';
-import { useLingui } from '@lingui/react/macro';
-import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
-import { useReducedMotion } from 'framer-motion';
 import { useStore } from 'jotai';
-import { type AnimationEvent, useCallback, useState } from 'react';
-import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
+import {
+  type MouseEvent,
+  type TransitionEvent,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-const StyledSidePanelWrapper = styled.div<{
-  isOpen: boolean;
-  isResizing: boolean;
-  slideOffset: number;
-}>`
-  --side-panel-slide-offset: ${({ slideOffset }) => slideOffset}px;
-
-  flex-shrink: 0;
-  min-width: 0;
-  overflow: hidden;
-  transition: ${({ isResizing }) =>
-    isResizing
-      ? 'none'
-      : `width calc(${themeCssVariables.animation.duration.normal} * 1s)`};
-  width: ${({ isOpen }) => (isOpen ? `var(${SIDE_PANEL_WIDTH_VAR})` : '0px')};
-
-  @keyframes sidePanelShrinkFromFullWidth {
-    from {
-      width: 100%;
-    }
-  }
-
-  @keyframes sidePanelSlideIn {
-    from {
-      inset-inline-start: calc(-1 * var(--side-panel-slide-offset));
-    }
-  }
-
-  @keyframes sidePanelSlideOut {
-    to {
-      inset-inline-start: calc(-1 * var(--side-panel-slide-offset));
-    }
-  }
-
-  &[data-slide] {
-    inset-inline-start: 0;
-    position: relative;
-  }
-
-  &[data-slide='in'] {
-    animation: sidePanelSlideIn
-      calc(${themeCssVariables.animation.duration.normal} * 1s);
-  }
-
-  &[data-slide='out'] {
-    animation: sidePanelSlideOut
-      calc(${themeCssVariables.animation.duration.normal} * 1s);
-  }
-
-  &[data-shrink-from-full-width='true'] {
-    animation: sidePanelShrinkFromFullWidth
-      calc(${themeCssVariables.animation.duration.normal} * 1s);
-  }
+// The panel opens as a window in the middle of the page, over a dimmed
+// backdrop, instead of a column at the side. It keeps its router, its
+// click-outside id and its close cleanup, so everything that opens "in the
+// side panel" opens here.
+const StyledBackdrop = styled.div<{ isOpen: boolean }>`
+  align-items: center;
+  background: ${themeCssVariables.background.overlaySecondary};
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: ${({ isOpen }) => (isOpen ? 1 : 0)};
+  pointer-events: ${({ isOpen }) => (isOpen ? 'auto' : 'none')};
+  position: fixed;
+  transition:
+    opacity calc(${themeCssVariables.animation.duration.normal} * 1s),
+    visibility calc(${themeCssVariables.animation.duration.normal} * 1s);
+  visibility: ${({ isOpen }) => (isOpen ? 'visible' : 'hidden')};
+  z-index: ${RootStackingContextZIndices.SidePanel};
 `;
 
-const StyledSidePanel = styled.aside<{ isShrinkingFromFullWidth: boolean }>`
+const StyledWindow = styled.aside`
   background: ${themeCssVariables.background.primary};
-  border-left: 1px solid ${themeCssVariables.border.color.medium};
+  border-radius: ${themeCssVariables.border.radius.xl};
+  box-shadow: ${themeCssVariables.boxShadow.strong};
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: min(880px, calc(100dvh - 64px));
   overflow: hidden;
   position: relative;
-  width: ${({ isShrinkingFromFullWidth }) =>
-    isShrinkingFromFullWidth ? '100%' : `var(${SIDE_PANEL_WIDTH_VAR})`};
+  width: min(1040px, calc(100vw - 96px));
 `;
 
 const StyledModalContainer = styled.div`
@@ -106,36 +66,28 @@ const StyledModalContainer = styled.div`
 `;
 
 export const SidePanelForDesktop = () => {
-  const { t } = useLingui();
   const store = useStore();
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
-  const [sidePanelWidth, setSidePanelWidth] = useAtomState(sidePanelWidthState);
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { sidePanelCloseAnimationCompleteCleanup } =
     useSidePanelCloseAnimationCompleteCleanup();
-  const shouldReduceMotion = useReducedMotion();
 
   const [modalContainer, setModalContainer] = useState<HTMLDivElement | null>(
     null,
   );
-  const [isResizing, setIsResizing] = useState(false);
-  const [liveWidth, setLiveWidth] = useState<number | null>(null);
   const [shouldRenderContent, setShouldRenderContent] =
     useState(isSidePanelOpened);
   const [
     isSidePanelShrinkingFromFullWidth,
     setIsSidePanelShrinkingFromFullWidth,
   ] = useAtomState(isSidePanelShrinkingFromFullWidthState);
-  const isShrinkingFromFullWidth =
-    isSidePanelShrinkingFromFullWidth && shouldReduceMotion !== true;
 
-  const setIsResizablePanelDragging = useSetAtomState(
-    isResizablePanelDraggingState,
-  );
-
-  const sidePanelSlideOffset = useAtomStateValue(sidePanelSlideOffsetState);
-  const slideDirection = isSidePanelOpened ? 'in' : 'out';
-  const slide = sidePanelSlideOffset > 0 ? slideDirection : undefined;
+  // A window has no "shrink from full width" animation to wait for.
+  useEffect(() => {
+    if (isSidePanelShrinkingFromFullWidth) {
+      setIsSidePanelShrinkingFromFullWidth(false);
+    }
+  }, [isSidePanelShrinkingFromFullWidth, setIsSidePanelShrinkingFromFullWidth]);
 
   const shouldShowContent = isSidePanelOpened || shouldRenderContent;
 
@@ -143,8 +95,8 @@ export const SidePanelForDesktop = () => {
     setShouldRenderContent(true);
   }
 
-  const handleTransitionEnd = () => {
-    if (isSidePanelOpened) {
+  const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || isSidePanelOpened) {
       return;
     }
 
@@ -155,13 +107,10 @@ export const SidePanelForDesktop = () => {
     }
   };
 
-  const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) {
-      return;
+  const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) {
+      closeSidePanelMenu();
     }
-
-    setIsSidePanelShrinkingFromFullWidth(false);
-    handleTransitionEnd();
   };
 
   const handleModalContainerRef = useCallback(
@@ -171,74 +120,17 @@ export const SidePanelForDesktop = () => {
     [],
   );
 
-  const handleWidthChange = useCallback(
-    (width: number) => {
-      setSidePanelWidth(width);
-      setLiveWidth(null);
-      setIsResizing(false);
-      setIsResizablePanelDragging(false);
-    },
-    [setSidePanelWidth, setIsResizablePanelDragging],
-  );
-
-  const handleWidthPreview = (width: number) => {
-    setLiveWidth(width);
-    document.documentElement.style.setProperty(
-      SIDE_PANEL_WIDTH_VAR,
-      `${width}px`,
-    );
-  };
-
-  const handleResizeEnd = () => {
-    setLiveWidth(null);
-    setIsResizing(false);
-    setIsResizablePanelDragging(false);
-  };
-
-  const handleResizeStart = useCallback(() => {
-    setIsResizing(true);
-    setIsResizablePanelDragging(true);
-  }, [setIsResizablePanelDragging]);
-
-  const handleCollapse = useCallback(() => {
-    closeSidePanelMenu();
-    setLiveWidth(null);
-    setIsResizing(false);
-    setIsResizablePanelDragging(false);
-  }, [closeSidePanelMenu, setIsResizablePanelDragging]);
-
   return (
     <>
       <SidePanelWidthEffect />
-      {isSidePanelOpened && (
-        <ResizeHandle
-          edge="left"
-          min={SIDE_PANEL_CONSTRAINTS.min}
-          max={SIDE_PANEL_CONSTRAINTS.max}
-          value={liveWidth ?? sidePanelWidth}
-          onValueChange={handleWidthPreview}
-          onValueCommitted={handleWidthChange}
-          onActivate={handleCollapse}
-          placement="gap"
-          aria-label={t`Resize side panel`}
-          scale={getUiZoom}
-          onResizeEnd={handleResizeEnd}
-          onResizeStart={handleResizeStart}
-        />
-      )}
-
-      <StyledSidePanelWrapper
+      <StyledBackdrop
         isOpen={isSidePanelOpened}
-        isResizing={isResizing}
         onTransitionEnd={handleTransitionEnd}
-        onAnimationEnd={handleAnimationEnd}
-        data-shrink-from-full-width={isShrinkingFromFullWidth}
-        data-slide={slide}
-        slideOffset={sidePanelSlideOffset}
+        onMouseDown={handleBackdropMouseDown}
         data-side-panel=""
         data-click-outside-id={SIDE_PANEL_CLICK_OUTSIDE_ID}
       >
-        <StyledSidePanel isShrinkingFromFullWidth={isShrinkingFromFullWidth}>
+        <StyledWindow>
           <StyledModalContainer ref={handleModalContainerRef} />
           <DialogContainerContext.Provider
             value={{ container: modalContainer }}
@@ -249,8 +141,8 @@ export const SidePanelForDesktop = () => {
               {shouldShowContent && <SidePanelRouter />}
             </ParentClickOutsideIdContext.Provider>
           </DialogContainerContext.Provider>
-        </StyledSidePanel>
-      </StyledSidePanelWrapper>
+        </StyledWindow>
+      </StyledBackdrop>
     </>
   );
 };

@@ -9,7 +9,6 @@ import { SalesfarceTheme } from '@/salesfarce/components/SalesfarceTheme';
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
 import { UI_SCALE_MULTIPLIERS } from '@/ui/theme/constants/UiScaleMultipliers';
 import { getEffectiveUiScale } from '@/ui/theme/utils/getEffectiveUiScale';
-import { useSystemColorScheme } from '@/ui/theme/hooks/useSystemColorScheme';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
 import { persistedUiScaleStepState } from '@/ui/theme/states/persistedUiScaleStepState';
 import { persistedWorkspaceAccentColorState } from '@/ui/theme/states/persistedWorkspaceAccentColorState';
@@ -30,7 +29,7 @@ export const ThemeSchemeContext = createContext<(theme: ColorScheme) => void>(
 );
 
 export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
-  const [persistedColorScheme, setPersistedColorScheme] = useAtomState(
+  const [, setPersistedColorScheme] = useAtomState(
     persistedColorSchemeState,
   );
   const persistedUiScaleStep = useAtomStateValue(persistedUiScaleStepState);
@@ -48,11 +47,6 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
     memberUiScale: persistedUiScaleStep,
     workspaceUiScale: persistedWorkspaceUiScale,
   });
-  const systemColorScheme = useSystemColorScheme();
-  const effectiveColorScheme =
-    persistedColorScheme === 'System'
-      ? systemColorScheme
-      : persistedColorScheme;
 
   return (
     <ThemeSchemeContext.Provider value={setPersistedColorScheme}>
@@ -63,14 +57,8 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
       <WorkspaceAccentColorPersistEffect />
       <WorkspaceUiScalePersistEffect />
       <ThemeProvider
-        // Salesfarce: on removal, drop "&& !salesfarceIsActive"
-        // Christmas: on removal, drop "|| christmasIsActive"
-        colorScheme={
-          (effectiveColorScheme === 'Dark' && !salesfarceIsActive) ||
-          christmasIsActive
-            ? 'dark'
-            : 'light'
-        }
+        // The design is light only, whatever the device or the member's old setting says
+        colorScheme="light"
         // Christmas: on removal, drop "&& !christmasIsActive"
         accentColor={
           isWorkspaceAccentColor(persistedWorkspaceAccentColor) &&

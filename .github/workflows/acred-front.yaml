@@ -1,0 +1,84 @@
+name: Acred front end
+
+# Builds the front end of this fork and keeps the result as a download.
+# The upstream build asks for 8 GB of heap, more than the machines this fork is developed on have.
+on:
+  workflow_dispatch:
+  push:
+    branches: [acred]
+    paths:
+      - 'packages/twenty-front/**'
+      - 'packages/twenty-ui/**'
+      - 'packages/twenty-shared/**'
+      - '.github/workflows/acred-front.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acred-front-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NX_CACHE_DIRECTORY: ${{ github.workspace }}/.nx/cache
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          key: acred-front-modules-${{ hashFiles('yarn.lock', '.yarnrc.yml', '.nvmrc') }}
+          path: |
+            node_modules
+            packages/*/node_modules
+      - name: Install what the front end needs
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: |
+          yarn config set enableScripts false
+          yarn workspaces focus twenty-monorepo twenty-front twenty-front-component-renderer twenty-ui twenty-shared twenty-sdk twenty-client-sdk
+      # The theme files in src/theme are written from design-tokens; this keeps them in step with the tokens.
+      - name: Write the theme from the design tokens
+        run: npx nx generateTokens twenty-ui
+      - name: Compile translations
+        run: |
+          npx nx run twenty-front:lingui:extract
+          npx nx run twenty-front:lingui:compile
+      - name: Build
+        run: NODE_OPTIONS="--max-old-space-size=8192" npx nx build twenty-front
+      - name: Pack
+        run: tar -C packages/twenty-front/build -czf front.tgz .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: front
+          path: front.tgz
+          retention-days: 14
+      - name: Keep the generated theme
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: theme
+          path: packages/twenty-ui/src/theme
+          retention-days: 14
+
+  # Reports type errors without holding the build back: the front end can be looked at while they are fixed.
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install what the front end needs
+        run: |
+          yarn config set enableScripts false
+          yarn workspaces focus twenty-monorepo twenty-front twenty-front-component-renderer twenty-ui twenty-shared twenty-sdk twenty-client-sdk
+      - run: npx nx generateTokens twenty-ui
+      - run: npx nx typecheck twenty-front

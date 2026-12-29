@@ -2,8 +2,8 @@ import { COLOR_TOKENS } from './color';
 import { GRAY_SCALE_TOKENS } from './grayScale';
 import { token } from './token';
 
-const SM_RADIUS = token('4px');
-const MD_RADIUS = token('8px');
+const SM_RADIUS = token('8px');
+const MD_RADIUS = token('10px');
 
 export const BORDER_TOKENS = {
   color: {
@@ -17,13 +17,13 @@ export const BORDER_TOKENS = {
     transparentStrong: COLOR_TOKENS.transparent.gray4,
   },
   radius: {
-    xs: token('2px'),
+    xs: token('4px'),
     sm: SM_RADIUS,
     md: MD_RADIUS,
     smRound: SM_RADIUS,
     mdRound: MD_RADIUS,
     lgRound: token('12px'),
-    lg: token('16px'),
+    lg: token('14px'),
     xl: token('20px'),
     xxl: token('40px'),
     pill: token('999px'),

@@ -54,10 +54,14 @@ type StyledItemProps = Pick<
 
 const StyledItem = styled.button<StyledItemProps>`
   align-items: center;
-  background: ${({ active, variant }) =>
-    active || variant === 'placeholder'
+  background: ${({ active, variant }) => {
+    if (active) {
+      return themeCssVariables.background.primaryInverted;
+    }
+    return variant === 'placeholder'
       ? themeCssVariables.background.transparent.light
-      : 'transparent'};
+      : 'transparent';
+  }};
   border: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
       ? `1px solid ${themeCssVariables.accent.accent9}`
@@ -72,7 +76,7 @@ const StyledItem = styled.button<StyledItemProps>`
       return themeCssVariables.font.color.tertiary;
     }
     if (active) {
-      return themeCssVariables.font.color.primary;
+      return themeCssVariables.font.color.inverted;
     }
     if (isSoon) {
       return themeCssVariables.font.color.light;
@@ -86,7 +90,7 @@ const StyledItem = styled.button<StyledItemProps>`
   font-size: ${themeCssVariables.font.size.md};
   height: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
-      ? themeCssVariables.spacing[7]
+      ? themeCssVariables.spacing[9]
       : `${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px`};
   margin-top: ${({ indentationLevel }) =>
     indentationLevel === 2 ? '2px' : '0'};
@@ -111,11 +115,18 @@ const StyledItem = styled.button<StyledItemProps>`
       : `calc(100% - ${themeCssVariables.spacing['1.5']} + ${themeCssVariables.spacing[1]} + ${hasRightOptions ? themeCssVariables.spacing['0.5'] : themeCssVariables.spacing[1]})`};
 
   &:hover {
-    background: ${themeCssVariables.background.transparent.light};
-    color: ${({ variant }) =>
-      variant === 'tertiary'
+    background: ${({ active }) =>
+      active
+        ? themeCssVariables.background.primaryInverted
+        : themeCssVariables.background.transparent.light};
+    color: ${({ active, variant }) => {
+      if (active) {
+        return themeCssVariables.font.color.inverted;
+      }
+      return variant === 'tertiary'
         ? themeCssVariables.font.color.tertiary
-        : themeCssVariables.font.color.primary};
+        : themeCssVariables.font.color.primary;
+    }};
   }
 
   &:has(.navigation-drawer-item-label:focus-visible) {

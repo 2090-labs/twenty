@@ -7,7 +7,7 @@ export const BOX_SHADOW_TOKENS = {
   }),
   light: token({
     light:
-      '0px 2px 4px 0px color(display-p3 0 0 0 / 0.039), 0px 0px 4px 0px color(display-p3 0 0 0 / 0.078)',
+      '0 1px 2px rgb(12 12 13 / 0.05)',
     dark: '0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08)',
   }),
   sidebar: token({
@@ -20,7 +20,7 @@ export const BOX_SHADOW_TOKENS = {
   }),
   strong: token({
     light:
-      '2px 4px 16px 0px color(display-p3 0 0 0 / 0.161), 0px 2px 4px 0px color(display-p3 0 0 0 / 0.078)',
+      '0 1px 2px rgb(12 12 13 / 0.06), 0 18px 40px -18px rgb(12 12 13 / 0.28)',
     dark: '2px 4px 16px 0px rgba(0, 0, 0, 0.16), 0px 2px 4px 0px rgba(0, 0, 0, 0.08)',
   }),
   underline: token({
