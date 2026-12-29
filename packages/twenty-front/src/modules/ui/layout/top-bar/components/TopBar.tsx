@@ -38,6 +38,14 @@ const StyledLeftSection = styled.div`
   flex: 1;
   min-width: 0;
   overflow: hidden;
+
+  /* The dropdown wrappers around the view chip must be allowed to shrink, so the name ends in an ellipsis instead of being cut */
+  & > *,
+  & > * > *,
+  & > * > * > * {
+    max-width: 100%;
+    min-width: 0;
+  }
 `;
 
 const StyledRightSection = styled.div`

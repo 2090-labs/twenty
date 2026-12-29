@@ -44,6 +44,8 @@ const StyledViewName = styled.span`
   max-width: 130px;
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   @media (max-width: 375px) {
     max-width: 90px;
   }
