@@ -70,7 +70,7 @@ const StyledWidgetCard = styled.div<WidgetCardStyledProps>`
 
   border-radius: ${({ variant, isEditable }) =>
     variant === 'framed' || isEditable
-      ? themeCssVariables.border.radius.md
+      ? themeCssVariables.border.radius.lg
       : '0'};
 
   box-sizing: border-box;
@@ -94,7 +94,7 @@ const StyledWidgetCard = styled.div<WidgetCardStyledProps>`
 
   padding: ${({ variant, headerLess }) =>
     variant === 'framed' && headerLess !== true
-      ? themeCssVariables.spacing[2]
+      ? themeCssVariables.spacing[3]
       : '0'};
 
   position: relative;

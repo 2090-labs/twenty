@@ -27,8 +27,8 @@ const StyledLabelAndIconContainer = styled.div`
   align-self: flex-start;
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  height: 24px;
+  gap: ${themeCssVariables.spacing[2]};
+  height: ${themeCssVariables.spacing[8]};
 `;
 
 const StyledValueContainer = styled.div<{ readonly: boolean }>`
@@ -50,8 +50,9 @@ const StyledInlineCellBaseContainer = styled.div<{ readonly: boolean }>`
   box-sizing: border-box;
   cursor: ${({ readonly }) => (readonly ? 'default' : 'pointer')};
   display: flex;
-  gap: ${themeCssVariables.spacing[1]};
+  gap: ${themeCssVariables.spacing[2]};
   height: fit-content;
+  min-height: ${themeCssVariables.spacing[8]};
   user-select: none;
   width: 100%;
 `;
