@@ -42,7 +42,9 @@ const StyledValueContainer = styled.div<{ readonly: boolean }>`
 const StyledLabelContainer = styled.div<{ width?: number }>`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.sm};
-  width: ${({ width }) => (width !== undefined ? `${width}px` : 'auto')};
+  /* Field names get room to be read whole: 160px at least */
+  width: ${({ width }) =>
+    width !== undefined ? `${Math.max(width, 160)}px` : 'auto'};
 `;
 
 const StyledInlineCellBaseContainer = styled.div<{ readonly: boolean }>`
