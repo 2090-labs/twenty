@@ -32,6 +32,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
   OBJECT_RELATION_TABLE_ROW_GRID_TEMPLATE_COLUMNS,
+  OBJECT_RELATION_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS,
   SettingsObjectRelationItemTableRow,
 } from './SettingsObjectRelationItemTableRow';
 import { normalizeSearchText } from 'twenty-ui/utilities';
@@ -244,6 +245,10 @@ export const SettingsObjectRelationsTable = ({
       <Table>
         <TableRow
           gridTemplateColumns={OBJECT_RELATION_TABLE_ROW_GRID_TEMPLATE_COLUMNS}
+          mobileGridTemplateColumns={
+            OBJECT_RELATION_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS
+          }
+          hideSecondColumnOnMobile
         >
           {tableMetadata.fields.map((item) => (
             <SortableTableHeader

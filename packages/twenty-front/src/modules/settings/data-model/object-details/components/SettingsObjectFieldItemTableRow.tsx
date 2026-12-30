@@ -46,6 +46,10 @@ type SettingsObjectFieldItemTableRowProps = {
 export const OBJECT_FIELD_TABLE_ROW_GRID_TEMPLATE_COLUMNS =
   'minmax(0, 1fr) 148px 148px 36px';
 
+// On a phone the App column is dropped so the name has room.
+export const OBJECT_FIELD_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS =
+  'minmax(0, 1fr) 148px 36px';
+
 const StyledNameContainer = styled.div`
   align-items: center;
   display: flex;
@@ -181,6 +185,10 @@ export const SettingsObjectFieldItemTableRow = ({
   return (
     <TableRow
       gridTemplateColumns={OBJECT_FIELD_TABLE_ROW_GRID_TEMPLATE_COLUMNS}
+      mobileGridTemplateColumns={
+        OBJECT_FIELD_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS
+      }
+      hideSecondColumnOnMobile
       onClick={mode === 'view' ? navigateToFieldEdit : undefined}
     >
       <UndecoratedLink to={linkToNavigate}>

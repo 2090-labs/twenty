@@ -10,6 +10,7 @@ const StyledTableRow = styled.div<{
   gridAutoColumns?: string;
   gridTemplateColumns?: string;
   mobileGridAutoColumns?: string;
+  mobileGridTemplateColumns?: string;
   height?: string;
   cursor?: string;
   hoverBackgroundColor?: string;
@@ -52,6 +53,18 @@ const StyledTableRow = styled.div<{
   &[data-clickable='true'] {
     cursor: pointer;
   }
+
+  /* Phones: a table may give its own narrower column set, and may drop its second column to make room for the first. */
+  @media (max-width: ${MOBILE_VIEWPORT}px) {
+    grid-template-columns: ${({
+      mobileGridTemplateColumns,
+      gridTemplateColumns,
+    }) => mobileGridTemplateColumns ?? gridTemplateColumns ?? 'none'};
+
+    &[data-mobile-hide-second='true'] > *:nth-child(2) {
+      display: none;
+    }
+  }
 `;
 
 type TableRowProps = {
@@ -72,6 +85,8 @@ type TableRowProps = {
   gridAutoColumns?: string;
   gridTemplateColumns?: string;
   mobileGridAutoColumns?: string;
+  mobileGridTemplateColumns?: string;
+  hideSecondColumnOnMobile?: boolean;
   height?: string;
   cursor?: string;
   hoverBackgroundColor?: string;
@@ -96,6 +111,8 @@ export const TableRow = ({
   gridAutoColumns,
   gridTemplateColumns,
   mobileGridAutoColumns,
+  mobileGridTemplateColumns,
+  hideSecondColumnOnMobile,
   height,
   cursor,
   hoverBackgroundColor,
@@ -119,6 +136,8 @@ export const TableRow = ({
     data-expanded={isExpanded || undefined}
     data-table-row
     mobileGridAutoColumns={mobileGridAutoColumns}
+    mobileGridTemplateColumns={mobileGridTemplateColumns}
+    data-mobile-hide-second={hideSecondColumnOnMobile || undefined}
     height={height}
     cursor={cursor}
     hoverBackgroundColor={hoverBackgroundColor}

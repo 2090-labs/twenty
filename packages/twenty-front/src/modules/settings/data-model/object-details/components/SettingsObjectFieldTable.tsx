@@ -3,6 +3,7 @@ import { isHiddenSystemField } from '@/object-metadata/utils/isHiddenSystemField
 import { StyledSettingsDataModelTableBodyContainer } from '@/settings/data-model/components/SettingsDataModelTableBodyContainer';
 import {
   OBJECT_FIELD_TABLE_ROW_GRID_TEMPLATE_COLUMNS,
+  OBJECT_FIELD_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS,
   SettingsObjectFieldItemTableRow,
 } from '@/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow';
 import { useMostlyEmptyFieldMetadataIds } from '@/settings/data-model/object-details/hooks/useMostlyEmptyFieldMetadataIds';
@@ -215,6 +216,10 @@ export const SettingsObjectFieldTable = ({
       <Table>
         <TableRow
           gridTemplateColumns={OBJECT_FIELD_TABLE_ROW_GRID_TEMPLATE_COLUMNS}
+          mobileGridTemplateColumns={
+            OBJECT_FIELD_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS
+          }
+          hideSecondColumnOnMobile
         >
           {tableMetadata.fields.map((item) => (
             <SortableTableHeader

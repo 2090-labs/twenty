@@ -33,6 +33,10 @@ type SettingsObjectRelationItemTableRowProps = {
 export const OBJECT_RELATION_TABLE_ROW_GRID_TEMPLATE_COLUMNS =
   'minmax(0, 1fr) 148px 148px 36px';
 
+// On a phone the App column is dropped so the name has room.
+export const OBJECT_RELATION_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS =
+  'minmax(0, 1fr) 148px 36px';
+
 const StyledNameContainer = styled.div`
   align-items: center;
   display: flex;
@@ -146,6 +150,10 @@ export const SettingsObjectRelationItemTableRow = ({
   return (
     <TableRow
       gridTemplateColumns={OBJECT_RELATION_TABLE_ROW_GRID_TEMPLATE_COLUMNS}
+      mobileGridTemplateColumns={
+        OBJECT_RELATION_TABLE_ROW_MOBILE_GRID_TEMPLATE_COLUMNS
+      }
+      hideSecondColumnOnMobile
       // The row can't be a Link: it contains a nested link to the related
       // object, and <a> inside <a> is invalid HTML (React 19 errors on it).
       // oxlint-disable-next-line twenty/no-navigate-prefer-link
