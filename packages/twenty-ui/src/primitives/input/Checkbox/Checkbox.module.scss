@@ -58,9 +58,9 @@
 }
 
 .accent {
-  --tw-checkbox-accent: var(--t-accent-accent9);
-  --tw-checkbox-accent-disabled: var(--t-accent-accent7);
-  --tw-checkbox-accent-hover: var(--t-accent-transparent);
+  --tw-checkbox-accent: var(--t-font-color-primary);
+  --tw-checkbox-accent-disabled: var(--t-font-color-light);
+  --tw-checkbox-accent-hover: var(--t-background-transparent-light);
 }
 
 .success {
@@ -150,7 +150,7 @@
 .indicator svg {
   display: block;
   block-size: 100%;
-  stroke: var(--t-font-color-on-accent);
+  stroke: var(--t-font-color-inverted);
   inline-size: 100%;
 }
 

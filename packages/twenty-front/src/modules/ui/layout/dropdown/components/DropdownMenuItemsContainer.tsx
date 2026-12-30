@@ -5,7 +5,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 const StyledExternalContainer = styled.div<{
   maxHeight?: number;
 }>`
-  --dropdown-menu-items-padding: ${themeCssVariables.spacing[1]};
+  --dropdown-menu-items-padding: 6px;
   --dropdown-menu-items-row-gap: 2px;
 
   align-items: flex-start;

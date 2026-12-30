@@ -1,5 +1,5 @@
 .root {
-  --tw-list-item-color: var(--t-font-color-secondary);
+  --tw-list-item-color: var(--t-font-color-primary);
   --tw-list-item-background: transparent;
   --tw-list-item-hover-background: var(--t-background-transparent-light);
 
@@ -7,7 +7,7 @@
   appearance: none;
   background: var(--tw-list-item-background);
   border: 0;
-  border-radius: calc(var(--t-border-radius-md) - var(--t-spacing-1));
+  border-radius: 8px;
   box-sizing: border-box;
   color: var(--tw-list-item-color);
   cursor: pointer;
@@ -17,9 +17,9 @@
   font-weight: var(--t-font-weight-regular);
   gap: var(--t-spacing-2);
   inline-size: 100%;
-  min-block-size: 32px;
+  min-block-size: 36px;
   padding-block: 0;
-  padding-inline: var(--t-spacing-1);
+  padding-inline: var(--t-spacing-2);
   position: relative;
   text-align: start;
   text-decoration: none;
@@ -41,8 +41,9 @@
   }
 
   &[data-selected][data-selection-appearance='accent'] {
-    --tw-list-item-background: var(--t-accent-tertiary);
-    --tw-list-item-hover-background: var(--t-accent-tertiary);
+    --tw-list-item-background: var(--t-background-transparent-medium);
+    --tw-list-item-hover-background: var(--t-background-transparent-medium);
+    font-weight: var(--t-font-weight-medium);
   }
 
   &[data-color='danger'] {
