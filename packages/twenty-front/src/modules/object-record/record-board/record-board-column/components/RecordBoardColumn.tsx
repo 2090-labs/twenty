@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
 import { RECORD_BOARD_COLUMN_WIDTH } from '@/object-record/record-board/constants/RecordBoardColumnWidth';
 import { RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME } from '@/object-record/record-board/constants/RecordBoardColumnWidthCssVariableName';
@@ -34,6 +34,11 @@ const StyledColumn = styled.div`
     ${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},
     ${RECORD_BOARD_COLUMN_WIDTH}px
   );
+
+  @media (max-width: ${MOBILE_VIEWPORT}px) {
+    max-width: calc(80vw / var(--t-zoom, 1));
+    min-width: calc(80vw / var(--t-zoom, 1));
+  }
   padding: ${themeCssVariables.spacing[2]};
   padding-top: 0px;
   position: relative;
