@@ -6,6 +6,6 @@ export const UI_SCALE_MULTIPLIERS: Record<UiScaleStep, number> = {
   Smaller: 0.9,
   Default: 1,
   Normal: 1,
-  Large: 1.15,
+  Large: 1.08,
   Larger: 1.25,
 };
