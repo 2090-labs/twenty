@@ -25,7 +25,15 @@ import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerT
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
+import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
+import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
+import { getNavigationMenuItemLabel } from '@/navigation-menu-item/display/utils/getNavigationMenuItemLabel';
+import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useLingui } from '@lingui/react/macro';
+import { createElement } from 'react';
 import { useStore } from 'jotai';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -36,6 +44,7 @@ import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type IconComponent,
+  IconDotsVertical,
   IconMessageCirclePlus,
   IconSearch,
 } from 'twenty-ui/icon';
@@ -50,6 +59,7 @@ type MobileNavigationBarItemName =
   | 'inbox'
   | 'search'
   | 'newAiChat'
+  | `nav-${string}`
   | `tab-${string}`;
 
 type MobileNavigationBarItem = {
@@ -99,6 +109,15 @@ export const useMobileNavigationBarItems = (): {
     navigationDrawerActiveTabState,
   );
   const store = useStore();
+  // The tab bar's own tabs: the first four items of the menu's first section.
+  const navigationMenuSections = useWorkspaceNavigationMenuContainers({
+    type: NavigationMenuItemType.SECTION,
+    containerId: null,
+  });
+  const { topLevelItems: primaryNavigationMenuItems } =
+    useNavigationMenuContainerItems(navigationMenuSections[0]?.id ?? null);
+  const allObjectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const views = useAtomStateValue(viewsSelector);
 
   const setContextStoreCurrentObjectMetadataItemId = useSetAtomComponentState(
     contextStoreCurrentObjectMetadataItemIdComponentState,
@@ -180,9 +199,27 @@ export const useMobileNavigationBarItems = (): {
     attentionLevel: homeChatAttentionLevel,
   };
 
-  return {
-    activeItemName,
-    items: [
+  const primaryItems = primaryNavigationMenuItems
+    .filter((item) => item.type !== NavigationMenuItemType.FOLDER)
+    .slice(0, 4)
+    .map((item) => ({
+      item,
+      link: getNavigationMenuItemComputedLink({
+        item,
+        objectMetadataItems: allObjectMetadataItems,
+        views,
+      }),
+    }))
+    .filter(({ link }) => link !== '');
+
+  const activePrimaryItem = primaryItems.find(
+    ({ link }) => pathname === link || pathname.startsWith(`${link}/`),
+  );
+
+  const isMenuOpen = activeItemName !== '';
+
+  const menuItems: MobileNavigationBarItem[] = [
+
       ...(isHomeNavigationMenuTabHidden ? [] : [homeItem]),
       ...navigationMenuTabs.map((tab, index): MobileNavigationBarItem => {
         const attentionLevel =
@@ -237,6 +274,44 @@ export const useMobileNavigationBarItems = (): {
             },
           ]
         : []),
+  ];
+
+  // On the menu screen the bar keeps the menu's own tabs, search and chat.
+  if (isMenuOpen || primaryItems.length === 0) {
+    return { activeItemName, items: menuItems };
+  }
+
+  return {
+    activeItemName: isDefined(activePrimaryItem)
+      ? `nav-${activePrimaryItem.item.id}`
+      : '',
+    items: [
+      ...primaryItems.map(
+        ({ item, link }): MobileNavigationBarItem => ({
+          name: `nav-${item.id}`,
+          label: getNavigationMenuItemLabel(
+            item,
+            allObjectMetadataItems,
+            views,
+          ),
+          Icon: (() =>
+            createElement(NavigationMenuItemIcon, {
+              navigationMenuItem: item,
+            })) as unknown as IconComponent,
+          onClick: () => {
+            closeSidePanelMenu();
+            closeSettingsDrawer();
+            navigate(link);
+          },
+        }),
+      ),
+      {
+        name: 'home',
+        label: t`More`,
+        Icon: IconDotsVertical,
+        onClick: () => openHomePageOnTab(null),
+        attentionLevel: homeChatAttentionLevel,
+      },
     ],
   };
 };
