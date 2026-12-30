@@ -282,3 +282,11 @@ $colors: (
   margin: auto;
   position: absolute;
 }
+
+// Phones: a button with a word in it is a 40px target.
+@media (max-width: 768px) {
+  .button:not([data-variant='link']),
+  .button[data-size='sm']:not([data-icon-size]):not([data-variant='link']) {
+    block-size: var(--tw-button-size, 40px);
+  }
+}

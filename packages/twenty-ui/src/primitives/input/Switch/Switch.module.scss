@@ -66,3 +66,12 @@
     transition: none;
   }
 }
+
+// Phones: the switch keeps its size and takes touches from a wider area.
+@media (max-width: 768px) {
+  .root::after {
+    content: '';
+    inset: -10px -6px;
+    position: absolute;
+  }
+}

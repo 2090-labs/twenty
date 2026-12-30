@@ -84,3 +84,13 @@
 .md {
   --tw-input-block-size: 32px;
 }
+
+// Phones: fields are 40px tall with text large enough that iOS does not zoom the page on focus.
+@media (max-width: 768px) {
+  .input,
+  .md {
+    --tw-input-block-size: 40px;
+
+    font-size: 15px;
+  }
+}

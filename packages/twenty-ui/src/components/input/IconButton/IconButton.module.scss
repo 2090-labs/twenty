@@ -43,3 +43,12 @@
     );
   }
 }
+
+// Phones: an icon button keeps its drawn size so dense rows stay dense, and takes touches from a wider area.
+@media (max-width: 768px) {
+  .button::after {
+    content: '';
+    inset: -7px;
+    position: absolute;
+  }
+}

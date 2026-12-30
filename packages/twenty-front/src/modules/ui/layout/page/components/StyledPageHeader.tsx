@@ -11,5 +11,10 @@ export const StyledPageHeader = styled.div`
 
   @media (max-width: 768px) {
     padding: 0 ${themeCssVariables.spacing[4]};
+
+    /* The page's own actions are real 38px buttons on a phone. */
+    [data-icon-size] {
+      --tw-button-size: 38px !important;
+    }
   }
 `;

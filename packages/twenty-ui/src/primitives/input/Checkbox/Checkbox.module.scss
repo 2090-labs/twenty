@@ -158,3 +158,12 @@
 .indicator:not([data-indeterminate]) .minus {
   display: none;
 }
+
+// Phones: the box keeps its size and takes touches from a wider area.
+@media (max-width: 768px) {
+  .root::after {
+    content: '';
+    inset: -8px;
+    position: absolute;
+  }
+}
