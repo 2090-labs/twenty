@@ -246,45 +246,55 @@ export const SelectMenu = ({
     const anchorRect = anchor.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
+
+    // Phones draw the page enlarged (zoom), so a size written in CSS comes out bigger on screen.
+    // Measure that factor once and write every size divided by it.
+    menu.style.maxHeight = '';
+    menu.style.width = '100px';
+    const scale = menu.getBoundingClientRect().width / 100 || 1;
+    const setWidth = (onScreen: number) => {
+      menu.style.width = `${onScreen / scale}px`;
+    };
+    const setMaxHeight = (onScreen: number) => {
+      menu.style.maxHeight = `${onScreen / scale}px`;
+    };
+    const heightOnScreen = () => menu.getBoundingClientRect().height;
+
     let left: number;
     let top: number;
-    let menuWidth: number;
-    let maxHeight: number;
-
-    menu.style.maxHeight = '';
 
     if (isSheet) {
-      menuWidth = viewportWidth - EDGE * 2;
-      maxHeight = Math.round(viewportHeight * 0.7);
-      menu.style.width = `${menuWidth}px`;
-      menu.style.maxHeight = `${maxHeight}px`;
+      setWidth(viewportWidth - EDGE * 2);
+      setMaxHeight(Math.round(viewportHeight * 0.7));
       left = EDGE;
-      top = viewportHeight - menu.offsetHeight - EDGE;
+      top = viewportHeight - heightOnScreen() - EDGE;
     } else {
-      menuWidth = Math.min(
+      const menuWidth = Math.min(
         width === 'anchor' ? anchorRect.width : Math.max(width, 120),
         viewportWidth - EDGE * 2,
       );
-      menu.style.width = `${menuWidth}px`;
+      setWidth(menuWidth);
 
       const roomBelow = viewportHeight - anchorRect.bottom - GAP - EDGE;
       const roomAbove = anchorRect.top - GAP - EDGE;
-      const wanted = Math.min(menu.scrollHeight + 2, MAX_HEIGHT);
-      const opensUp = roomBelow < Math.min(wanted, 160) && roomAbove > roomBelow;
+      const wanted = Math.min(menu.scrollHeight * scale + 2, MAX_HEIGHT);
+      const opensUp =
+        roomBelow < Math.min(wanted, 160) && roomAbove > roomBelow;
 
-      maxHeight = Math.max(96, Math.min(MAX_HEIGHT, opensUp ? roomAbove : roomBelow));
-      menu.style.maxHeight = `${maxHeight}px`;
+      setMaxHeight(
+        Math.max(96, Math.min(MAX_HEIGHT, opensUp ? roomAbove : roomBelow)),
+      );
       left = Math.max(
         EDGE,
         Math.min(anchorRect.left, viewportWidth - menuWidth - EDGE),
       );
       top = opensUp
-        ? anchorRect.top - GAP - sideOffset - menu.offsetHeight
+        ? anchorRect.top - GAP - sideOffset - heightOnScreen()
         : anchorRect.bottom + GAP + sideOffset;
     }
 
-    menu.style.left = `${left}px`;
-    menu.style.top = `${top}px`;
+    menu.style.left = `${left / scale}px`;
+    menu.style.top = `${top / scale}px`;
 
     // Inside a moved (transformed) pop-up, "fixed" is measured from that pop-up and not from the screen:
     // measure where the menu really landed and take the difference out.
@@ -293,8 +303,8 @@ export const SelectMenu = ({
     const offTop = top - landed.top;
 
     if (Math.abs(offLeft) > 0.5 || Math.abs(offTop) > 0.5) {
-      menu.style.left = `${left + offLeft}px`;
-      menu.style.top = `${top + offTop}px`;
+      menu.style.left = `${(left + offLeft) / scale}px`;
+      menu.style.top = `${(top + offTop) / scale}px`;
     }
 
     menu.style.visibility = 'visible';

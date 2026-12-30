@@ -196,7 +196,7 @@ export const DatePicker = ({
             String(i + 1),
           )}
           index={wheelDay - 1}
-          disabled={isLocked || isKeyboardNavigationDisabled}
+          disabled={isLocked}
           onIndexChange={(index) =>
             move(viewedYear, viewedMonthNumber, index + 1)
           }
