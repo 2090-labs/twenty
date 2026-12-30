@@ -1,5 +1,4 @@
 import { MobileNavigationBarScrollEffect } from '@/navigation/components/MobileNavigationBarScrollEffect';
-import { MOBILE_NAVIGATION_BAR_PADDING } from '@/navigation/constants/MobileNavigationBarPadding';
 import { useMobileNavigationBarItems } from '@/navigation/hooks/useMobileNavigationBarItems';
 import { isMobileNavigationBarVisibleState } from '@/navigation/states/isMobileNavigationBarVisibleState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -8,24 +7,15 @@ import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingC
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
-import { Fragment } from 'react';
 import { useLocation } from 'react-router-dom';
 import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
-import { IconButton } from 'twenty-ui/components/input';
-import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { isAiChatPath } from '~/utils/isAiChatPath';
 
-// Lets taps reach the page scrolling underneath; flex-start follows the writing direction.
+// A tab bar, as in a phone app: full width, each tab an icon over its name.
 const StyledFloatingContainer = styled.div`
   bottom: 0;
-  display: flex;
-  justify-content: flex-start;
   left: 0;
-  padding: ${MOBILE_NAVIGATION_BAR_PADDING};
-  padding-bottom: calc(
-    ${MOBILE_NAVIGATION_BAR_PADDING} + env(safe-area-inset-bottom, 0px)
-  );
   pointer-events: none;
   position: absolute;
   right: 0;
@@ -37,29 +27,26 @@ const StyledFloatingContainer = styled.div`
 `;
 
 const StyledNavigationBar = styled.nav`
-  align-items: center;
-  backdrop-filter: ${themeCssVariables.blur.strong};
-  background: ${themeCssVariables.background.transparent.primary};
-  border: 1px solid ${themeCssVariables.border.color.transparentStrong};
-  border-radius: ${themeCssVariables.border.radius.pill};
-  box-shadow: ${themeCssVariables.boxShadow.strong};
+  background: ${themeCssVariables.background.primary};
+  border-top: 1px solid ${themeCssVariables.border.color.medium};
   box-sizing: border-box;
-  corner-shape: round;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  justify-content: center;
-  padding: ${themeCssVariables.spacing[1]};
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
+  padding-bottom: calc(
+    ${themeCssVariables.spacing[1]} + env(safe-area-inset-bottom, 0px)
+  );
   pointer-events: auto;
   transition:
     opacity calc(${themeCssVariables.animation.duration.normal} * 1s) ease,
     transform calc(${themeCssVariables.animation.duration.normal} * 1s) ease,
     visibility calc(${themeCssVariables.animation.duration.normal} * 1s);
-  width: max-content;
 
   &[data-hidden] {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(calc(100% + ${themeCssVariables.spacing[4]}));
+    transform: translateY(100%);
     visibility: hidden;
   }
 
@@ -68,10 +55,42 @@ const StyledNavigationBar = styled.nav`
   }
 `;
 
-const StyledSeparatorContainer = styled.div`
-  align-self: center;
+const StyledTab = styled.button`
+  align-items: center;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: ${themeCssVariables.border.radius.md};
+  color: ${themeCssVariables.font.color.secondary};
+  cursor: pointer;
   display: flex;
-  height: ${themeCssVariables.spacing[5]};
+  flex-direction: column;
+  font-family: ${themeCssVariables.font.family};
+  font-size: 11px;
+  font-weight: ${themeCssVariables.font.weight.regular};
+  gap: 2px;
+  height: 48px;
+  justify-content: center;
+  line-height: 14px;
+  min-width: 0;
+  padding: 0 ${themeCssVariables.spacing[1]};
+
+  &[aria-current='page'] {
+    color: ${themeCssVariables.font.color.primary};
+    font-weight: ${themeCssVariables.font.weight.medium};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${themeCssVariables.font.color.primary};
+    outline-offset: -2px;
+  }
+`;
+
+const StyledTabLabel = styled.span`
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const StyledIconContainer = styled.span`
@@ -79,19 +98,9 @@ const StyledIconContainer = styled.span`
   position: relative;
 `;
 
-const navigationButtonClassName = css`
-  block-size: ${themeCssVariables.spacing[10]};
-  color: ${themeCssVariables.grayScale.gray10};
-  inline-size: ${themeCssVariables.spacing[10]};
-
-  &[aria-current='page'] {
-    background: ${themeCssVariables.background.transparent.medium};
-  }
-`;
-
 const navigationIconClassName = css`
-  block-size: calc(${themeCssVariables.icon.size.lg} * 1px);
-  inline-size: calc(${themeCssVariables.icon.size.lg} * 1px);
+  block-size: 22px;
+  inline-size: 22px;
 `;
 
 export const MobileNavigationBar = () => {
@@ -124,34 +133,25 @@ export const MobileNavigationBar = () => {
               label,
               onClick,
               attentionLevel = INBOX_ATTENTION_LEVEL.NONE,
-              hasDividerAfter,
             }) => (
-              <Fragment key={name}>
-                <IconButton
-                  className={navigationButtonClassName}
-                  variant="ghost"
-                  shape="round"
-                  aria-label={label}
-                  aria-current={activeItemName === name ? 'page' : undefined}
-                  onClick={onClick}
-                  tabIndex={isHidden ? -1 : 0}
-                >
-                  <StyledIconContainer>
-                    <Icon className={navigationIconClassName} aria-hidden />
-                    {attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
-                      <StyledNavigationDrawerAttentionDot
-                        data-attention-level={attentionLevel}
-                        aria-hidden
-                      />
-                    )}
-                  </StyledIconContainer>
-                </IconButton>
-                {hasDividerAfter && (
-                  <StyledSeparatorContainer>
-                    <Separator orientation="vertical" />
-                  </StyledSeparatorContainer>
-                )}
-              </Fragment>
+              <StyledTab
+                key={name}
+                type="button"
+                aria-current={activeItemName === name ? 'page' : undefined}
+                onClick={onClick}
+                tabIndex={isHidden ? -1 : 0}
+              >
+                <StyledIconContainer>
+                  <Icon className={navigationIconClassName} aria-hidden />
+                  {attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
+                    <StyledNavigationDrawerAttentionDot
+                      data-attention-level={attentionLevel}
+                      aria-hidden
+                    />
+                  )}
+                </StyledIconContainer>
+                <StyledTabLabel>{label}</StyledTabLabel>
+              </StyledTab>
             ),
           )}
         </StyledNavigationBar>

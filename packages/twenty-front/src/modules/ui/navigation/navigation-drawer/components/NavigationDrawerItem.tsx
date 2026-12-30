@@ -135,7 +135,8 @@ const StyledItem = styled.button<StyledItemProps>`
   }
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
-    height: ${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px;
+    font-size: 15px;
+    height: 44px;
   }
 `;
 
