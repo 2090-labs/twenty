@@ -33,6 +33,14 @@ const StyledHeader = styled(StyledPageHeader)<{ centerTitle?: boolean }>`
       ? 'minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr)'
       : 'minmax(0, auto) minmax(min-content, 1fr)'};
   width: 100%;
+
+  /* Phones: the title sits at the start and the action keeps its full width, so the two never overlap. */
+  @media (max-width: 768px) {
+    grid-template-columns: ${({ centerTitle }) =>
+      centerTitle
+        ? 'minmax(0, auto) minmax(0, 1fr) auto'
+        : 'minmax(0, auto) minmax(min-content, 1fr)'};
+  }
 `;
 
 const StyledLeft = styled.div`
@@ -72,6 +80,10 @@ const StyledCenteredTitle = styled(StyledTitle)`
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
+
+  @media (max-width: 768px) {
+    justify-content: flex-start;
+  }
 `;
 
 const StyledRight = styled.div<{ centerTitle?: boolean }>`
