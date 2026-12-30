@@ -1,15 +1,11 @@
-import { SelectOptionDescriptionTooltip } from '@/ui/input/components/SelectOptionDescriptionTooltip';
-import { SelectOptionDescriptionTooltipProvider } from '@/ui/input/components/SelectOptionDescriptionTooltipProvider';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { type SelectProps } from '@/ui/input/types/SelectProps';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { SelectMenu, type SelectMenuRow } from '@/ui/input/components/SelectMenu';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useSelectTriggerFocus } from '@/ui/input/hooks/useSelectTriggerFocus';
 import { hasFullFormFieldBorder } from '@/ui/input/utils/hasFullFormFieldBorder';
 import { styled } from '@linaria/react';
 import { useMemo, useRef, useState } from 'react';
-import { Dropdown } from 'twenty-ui/components/navigation';
 import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Tag } from 'twenty-ui/primitives/data-display';
 
@@ -29,6 +25,7 @@ const StyledContainer = styled.div<{ fullWidth?: boolean }>`
 `;
 
 const StyledSelectTrigger = styled.div<{ hasOutline: boolean }>`
+  cursor: pointer;
   outline: ${({ hasOutline }) => (hasOutline ? 'revert' : 'none')};
 `;
 
@@ -49,7 +46,7 @@ export const Select = <TValue extends SelectValue>({
   className,
   disabled: disabledFromProps,
   selectSizeVariant,
-  dropdownId,
+  dropdownId: _dropdownId,
   dropdownWidth = GenericDropdownContentWidth.Medium,
   dropdownWidthAuto = false,
   emptyOption,
@@ -62,7 +59,7 @@ export const Select = <TValue extends SelectValue>({
   options,
   value,
   withSearchInput,
-  needIconCheck,
+  needIconCheck: _needIconCheck,
   pinnedOption,
   callToActionButton,
   dropdownSideOffset = 0,
@@ -75,6 +72,8 @@ export const Select = <TValue extends SelectValue>({
   const { t } = useLingui();
   const accessibleName = [ariaLabel, label].find(isNonEmptyString);
   const dropdownContentRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const [searchInputValue, setSearchInputValue] = useState('');
   const { isTriggerFocused, handleTriggerFocus, handleTriggerBlur } =
@@ -154,7 +153,124 @@ export const Select = <TValue extends SelectValue>({
   const selectableOptions = isDefined(pinnedOption)
     ? [pinnedOption, ...options]
     : options;
-  const isControlOptionSelected = controlSelectedOption.value === value;
+
+  const closeMenu = ({ refocus }: { refocus: boolean }) => {
+    setIsOpen(false);
+
+    if (refocus) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  };
+
+  const optionRows: SelectMenuRow[] = filteredOptions.map((option) => {
+    const tagColor = renderAsTag ? option.color : undefined;
+    const isColoredTag = isDefined(tagColor);
+
+    return {
+      id: `option-${getSelectOptionIdentifier(option.value)}-${option.label}`,
+      label: option.label,
+      content: isColoredTag ? (
+        <Tag color={tagColor}>{option.label}</Tag>
+      ) : (
+        option.label
+      ),
+      startContent: isColoredTag ? undefined : (
+        <>
+          <SelectOptionIcon Icon={option.Icon} color={option.iconThemeColor} />
+          {option.LeftComponent}
+        </>
+      ),
+      contextualText: isColoredTag ? undefined : option.contextualText,
+      description: option.description,
+      disabled: option.disabled,
+      isSelected: option.value === value,
+    };
+  });
+
+  const pinnedRows: SelectMenuRow[] =
+    shouldShowPinnedOption && isDefined(pinnedOption)
+      ? [
+          {
+            id: `pinned-${getSelectOptionIdentifier(pinnedOption.value)}`,
+            label: pinnedOption.label,
+            content: pinnedOption.label,
+            startContent: (
+              <>
+                <SelectOptionIcon
+                  Icon={pinnedOption.Icon}
+                  color={pinnedOption.iconThemeColor}
+                />
+                {pinnedOption.LeftComponent}
+              </>
+            ),
+            contextualText: pinnedOption.contextualText,
+            disabled: pinnedOption.disabled,
+            isSelected: pinnedOption.value === value,
+            hasSeparatorAfter: isNonEmptyArray(filteredOptions),
+          },
+        ]
+      : [];
+
+  const CALL_TO_ACTION_ROW_ID = 'call-to-action';
+  const callToActionRows: SelectMenuRow[] = isDefined(callToActionButton)
+    ? [
+        {
+          id: CALL_TO_ACTION_ROW_ID,
+          label: callToActionButton.text,
+          content: callToActionButton.text,
+          startContent: <SelectOptionIcon Icon={callToActionButton.Icon} />,
+          isSelected: false,
+          keepOpenOnChoose: true,
+        },
+      ]
+    : [];
+
+  const rowsBeforeCallToAction = [...pinnedRows, ...optionRows];
+  const lastRowBeforeCallToAction =
+    rowsBeforeCallToAction[rowsBeforeCallToAction.length - 1];
+  const menuRows: SelectMenuRow[] = [
+    ...rowsBeforeCallToAction.map((row) =>
+      row === lastRowBeforeCallToAction && isNonEmptyArray(callToActionRows)
+        ? { ...row, hasSeparatorAfter: true }
+        : row,
+    ),
+    ...callToActionRows,
+  ];
+
+  const handleChoose = (row: SelectMenuRow) => {
+    if (row.id === CALL_TO_ACTION_ROW_ID) {
+      const trigger = triggerRef.current;
+
+      if (trigger !== null) {
+        // The button's handler only needs the place the press came from
+        callToActionButton?.onClick({
+          currentTarget: trigger,
+          target: trigger,
+          preventDefault: () => undefined,
+          stopPropagation: () => undefined,
+        } as unknown as Parameters<
+          NonNullable<typeof callToActionButton>['onClick']
+        >[0]);
+      }
+      return;
+    }
+
+    const option = selectableOptions.find(
+      (selectableOption) =>
+        row.id ===
+          `option-${getSelectOptionIdentifier(selectableOption.value)}-${selectableOption.label}` ||
+        row.id === `pinned-${getSelectOptionIdentifier(selectableOption.value)}`,
+    );
+
+    closeMenu({ refocus: true });
+
+    if (!isDefined(option)) {
+      return;
+    }
+
+    onChange?.(option.value);
+    onBlur?.();
+  };
 
   return (
     <StyledContainer
@@ -162,6 +278,7 @@ export const Select = <TValue extends SelectValue>({
       fullWidth={fullWidth}
       onBlur={(event) => {
         if (
+          isOpen ||
           isFocusMovingWithinSelect({
             event,
             dropdownContent: dropdownContentRef.current,
@@ -185,26 +302,34 @@ export const Select = <TValue extends SelectValue>({
           variant={variant}
         />
       ) : (
-        <DropdownRoot
-          dropdownId={dropdownId}
-          type="picker"
-          onOpenChange={(open) => {
-            if (open) {
-              setSearchInputValue('');
-            }
-          }}
-        >
-          <Dropdown.Trigger
-            render={
-              <StyledSelectTrigger
-                hasOutline={
-                  !hasFullFormFieldBorder({ hasRightElement, variant })
-                }
-              />
-            }
-            nativeButton={false}
+        <>
+          <StyledSelectTrigger
+            ref={triggerRef}
+            role="combobox"
+            tabIndex={0}
+            aria-haspopup="listbox"
+            aria-expanded={isOpen}
+            aria-label={accessibleName}
+            hasOutline={!hasFullFormFieldBorder({ hasRightElement, variant })}
             onFocus={handleTriggerFocus}
             onBlur={handleTriggerBlur}
+            onClick={() => {
+              if (!isOpen) {
+                setSearchInputValue('');
+              }
+              setIsOpen(!isOpen);
+            }}
+            onKeyDown={(event) => {
+              if (
+                !isOpen &&
+                ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)
+              ) {
+                event.preventDefault();
+                event.stopPropagation();
+                setSearchInputValue('');
+                setIsOpen(true);
+              }
+            }}
           >
             {isNonEmptyString(ariaLabel) && (
               <VisuallyHidden>{ariaLabel}</VisuallyHidden>
@@ -216,139 +341,36 @@ export const Select = <TValue extends SelectValue>({
               isDisabled={isDisabled}
               selectSizeVariant={selectSizeVariant}
               hasRightElement={hasRightElement}
-              isFocused={isTriggerFocused}
+              isFocused={isTriggerFocused || isOpen}
               variant={variant}
             />
-          </Dropdown.Trigger>
-          <DropdownContent
-            ref={dropdownContentRef}
-            width={dropdownWidthAuto ? 'var(--anchor-width)' : dropdownWidth}
-            align="start"
-            sideOffset={dropdownSideOffset}
-            aria-label={accessibleName}
-          >
-            {withSearchInput === true && (
-              <Dropdown.Search
-                value={searchInputValue}
-                onValueChange={setSearchInputValue}
-                placeholder={t`Search`}
-                aria-label={t`Search`}
-              />
-            )}
-            {withSearchInput === true && isNonEmptyArray(filteredOptions) && (
-              <Dropdown.Separator />
-            )}
-            <Dropdown.SelectionGroup
-              aria-label={accessibleName ?? t`Options`}
-              value={
-                isControlOptionSelected
-                  ? getSelectOptionIdentifier(controlSelectedOption.value)
-                  : null
-              }
-              onValueChange={(selectedIdentifier) => {
-                const option = selectableOptions.find(
-                  ({ value: optionValue }) =>
-                    getSelectOptionIdentifier(optionValue) ===
-                    selectedIdentifier,
-                );
-
-                if (!isDefined(option)) {
-                  return;
-                }
-
-                onChange?.(option.value);
+          </StyledSelectTrigger>
+          {isOpen && (
+            <SelectMenu
+              anchorRef={triggerRef}
+              menuRef={dropdownContentRef}
+              rows={menuRows}
+              onChoose={handleChoose}
+              onClose={() => {
+                closeMenu({ refocus: false });
                 onBlur?.();
               }}
-            >
-              {shouldShowPinnedOption && (
-                <Dropdown.Section>
-                  <Dropdown.OptionItem
-                    value={getSelectOptionIdentifier(pinnedOption.value)}
-                    disabled={pinnedOption.disabled}
-                    indicator={needIconCheck ? 'check' : 'none'}
-                    description={pinnedOption.contextualText}
-                    startIcon={
-                      <>
-                        <SelectOptionIcon
-                          Icon={pinnedOption.Icon}
-                          color={pinnedOption.iconThemeColor}
-                        />
-                        {pinnedOption.LeftComponent}
-                      </>
+              ariaLabel={accessibleName ?? t`Options`}
+              width={dropdownWidthAuto ? 'anchor' : dropdownWidth}
+              sideOffset={dropdownSideOffset}
+              search={
+                withSearchInput === true
+                  ? {
+                      value: searchInputValue,
+                      onChange: setSearchInputValue,
+                      placeholder: t`Search`,
                     }
-                  >
-                    {pinnedOption.label}
-                  </Dropdown.OptionItem>
-                </Dropdown.Section>
-              )}
-              {shouldShowPinnedOption && isNonEmptyArray(filteredOptions) && (
-                <Dropdown.Separator />
-              )}
-              {isNonEmptyArray(filteredOptions) && (
-                <SelectOptionDescriptionTooltipProvider>
-                  <Dropdown.Section scrollable>
-                    {filteredOptions.map((option) => {
-                      const tagColor = renderAsTag ? option.color : undefined;
-                      const isColoredTag = isDefined(tagColor);
-
-                      return (
-                        <SelectOptionDescriptionTooltip
-                          key={`${option.value}-${option.label}`}
-                          description={option.description}
-                        >
-                          <Dropdown.OptionItem
-                            value={getSelectOptionIdentifier(option.value)}
-                            disabled={option.disabled}
-                            // React drops mouse events on natively disabled buttons, which blocks the tooltip
-                            focusableWhenDisabled
-                            indicator={
-                              isColoredTag || needIconCheck ? 'check' : 'none'
-                            }
-                            description={
-                              isColoredTag ? undefined : option.contextualText
-                            }
-                            startIcon={
-                              isColoredTag ? undefined : (
-                                <>
-                                  <SelectOptionIcon
-                                    Icon={option.Icon}
-                                    color={option.iconThemeColor}
-                                  />
-                                  {option.LeftComponent}
-                                </>
-                              )
-                            }
-                          >
-                            {isColoredTag ? (
-                              <Tag color={tagColor}>{option.label}</Tag>
-                            ) : (
-                              option.label
-                            )}
-                          </Dropdown.OptionItem>
-                        </SelectOptionDescriptionTooltip>
-                      );
-                    })}
-                  </Dropdown.Section>
-                </SelectOptionDescriptionTooltipProvider>
-              )}
-            </Dropdown.SelectionGroup>
-            {isDefined(callToActionButton) &&
-              isNonEmptyArray(filteredOptions) && <Dropdown.Separator />}
-            {isDefined(callToActionButton) && (
-              <Dropdown.Section>
-                <Dropdown.ActionItem
-                  onClick={callToActionButton.onClick}
-                  closeOnClick={false}
-                  startIcon={
-                    <SelectOptionIcon Icon={callToActionButton.Icon} />
-                  }
-                >
-                  {callToActionButton.text}
-                </Dropdown.ActionItem>
-              </Dropdown.Section>
-            )}
-          </DropdownContent>
-        </DropdownRoot>
+                  : undefined
+              }
+              emptyText={t`No results`}
+            />
+          )}
+        </>
       )}
       {isNonEmptyString(description) && (
         <StyledDescription>{description}</StyledDescription>
