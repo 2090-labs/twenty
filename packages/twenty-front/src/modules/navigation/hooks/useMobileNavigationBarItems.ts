@@ -26,7 +26,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
-import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
+import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
 import { getNavigationMenuItemLabel } from '@/navigation-menu-item/display/utils/getNavigationMenuItemLabel';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -109,13 +109,25 @@ export const useMobileNavigationBarItems = (): {
     navigationDrawerActiveTabState,
   );
   const store = useStore();
-  // The tab bar's own tabs: the first four items of the menu's first section.
+  // The tab bar's own tabs: the first four items of the first menu section that has any.
   const navigationMenuSections = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.SECTION,
     containerId: null,
   });
-  const { topLevelItems: primaryNavigationMenuItems } =
-    useNavigationMenuContainerItems(navigationMenuSections[0]?.id ?? null);
+  const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
+  const primaryNavigationMenuItems =
+    navigationMenuSections
+      .map((section) =>
+        workspaceNavigationMenuItems
+          .filter(
+            (item) =>
+              item.parentId === section.id &&
+              item.type !== NavigationMenuItemType.FOLDER &&
+              item.type !== NavigationMenuItemType.SECTION,
+          )
+          .sort((first, second) => first.position - second.position),
+      )
+      .find((items) => items.length > 0) ?? [];
   const allObjectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
 
@@ -200,7 +212,6 @@ export const useMobileNavigationBarItems = (): {
   };
 
   const primaryItems = primaryNavigationMenuItems
-    .filter((item) => item.type !== NavigationMenuItemType.FOLDER)
     .slice(0, 4)
     .map((item) => ({
       item,
