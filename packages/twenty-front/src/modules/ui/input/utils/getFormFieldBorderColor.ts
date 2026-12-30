@@ -12,5 +12,5 @@ export const getFormFieldBorderColor = ({
   variant?: FormFieldInputVariant;
 }) =>
   isFocused && hasFullFormFieldBorder({ hasRightElement, variant })
-    ? themeCssVariables.accent.accent9
-    : themeCssVariables.border.color.medium;
+    ? themeCssVariables.font.color.primary
+    : 'transparent';

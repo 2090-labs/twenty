@@ -49,7 +49,7 @@ type StyledAdornmentContainerProps = {
 const StyledAdornmentContainer = styled.div<StyledAdornmentContainerProps>`
   align-items: center;
   background-color: ${themeCssVariables.background.transparent.light};
-  border: 1px solid ${themeCssVariables.border.color.medium};
+  border: 1px solid transparent;
   border-left-style: ${({ position }) =>
     position === 'right' ? 'none' : 'solid'};
   border-radius: ${({ position }) =>
@@ -100,12 +100,10 @@ const StyledInput = styled.input<
     | 'leftAdornment'
   >
 >`
-  background-color: ${themeCssVariables.background.transparent.lighter};
+  background-color: ${themeCssVariables.background.transparent.light};
   border: 1px solid
     ${({ error }) =>
-      error
-        ? themeCssVariables.border.color.danger
-        : themeCssVariables.border.color.medium};
+      error ? themeCssVariables.border.color.danger : 'transparent'};
 
   border-radius: ${({ leftAdornment, rightAdornment }) =>
     leftAdornment
@@ -175,7 +173,7 @@ const StyledInput = styled.input<
     border-color: ${({ error }) =>
       error
         ? themeCssVariables.border.color.danger
-        : themeCssVariables.accent.accent9};
+        : themeCssVariables.font.color.primary};
   }
 
   &[type='number']::-webkit-outer-spin-button,

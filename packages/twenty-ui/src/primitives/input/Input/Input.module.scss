@@ -1,9 +1,9 @@
 .input {
   --tw-input-block-size: 32px;
-  --tw-input-border-color: var(--t-border-color-medium);
+  --tw-input-border-color: transparent;
 
   appearance: none;
-  background-color: var(--t-background-transparent-lighter);
+  background-color: var(--t-background-transparent-light);
   block-size: var(--tw-input-block-size);
   border: 1px solid var(--tw-input-border-color);
   border-radius: var(--t-border-radius-md);
@@ -25,11 +25,11 @@
   }
 
   &:focus {
-    --tw-input-border-color: var(--t-accent-accent9);
+    --tw-input-border-color: var(--t-font-color-primary);
   }
 
   &[data-focus-ring='false'] {
-    --tw-input-border-color: var(--t-border-color-medium);
+    --tw-input-border-color: transparent;
   }
 
   &[aria-invalid='true'],

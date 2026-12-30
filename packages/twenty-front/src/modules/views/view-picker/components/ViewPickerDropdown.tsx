@@ -42,7 +42,7 @@ const StyledDropdownLabelAdornments = styled.span`
 const StyledViewName = styled.span`
   margin-left: ${themeCssVariables.spacing[1]};
   max-width: 130px;
-  min-width: 0;
+  min-width: 48px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

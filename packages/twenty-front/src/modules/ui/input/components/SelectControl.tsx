@@ -27,11 +27,9 @@ export const StyledControlContainer = styled.div<{
   background-color: ${({ $variant }) =>
     $variant === 'transparent'
       ? 'transparent'
-      : themeCssVariables.background.transparent.lighter};
+      : themeCssVariables.background.transparent.light};
   border: ${({ $variant }) =>
-    $variant === 'transparent'
-      ? 'none'
-      : `1px solid ${themeCssVariables.border.color.medium}`};
+    $variant === 'transparent' ? 'none' : '1px solid transparent'};
   border-bottom-left-radius: ${({ $variant }) =>
     $variant === 'transparent' ? '0' : themeCssVariables.border.radius.md};
   border-bottom-right-radius: ${({ hasRightElement, $variant }) =>

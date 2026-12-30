@@ -29,21 +29,30 @@ export const AvatarRoot = ({
 }: AvatarRootProps) => {
   const theme = useTheme();
   const initial = getAvatarInitial(name);
+  const meshSpin =
+    [...(colorSeed ?? '')].reduce((sum, char) => sum + char.charCodeAt(0), 0) %
+    360;
+  const meshBackground = doNotTranslate(
+    `conic-gradient(from ${meshSpin}deg, #f6a56d, #f3a3be, #e6c5f2, #fbdcc6, #f6a56d)`,
+  );
   const fallbackColor = initial
-    ? (color ??
-      stringToThemeColorP3String({
-        string: colorSeed ?? '',
-        variant: 12,
-        theme,
-      }))
+    ? (color ?? (variant === 'outline'
+        ? stringToThemeColorP3String({
+            string: colorSeed ?? '',
+            variant: 12,
+            theme,
+          })
+        : '#0c0c0d'))
     : (color ?? theme.font.color.tertiary);
   const fallbackBackground = initial
     ? (backgroundColor ??
-      stringToThemeColorP3String({
-        string: colorSeed ?? '',
-        variant: variant === 'outline' ? 5 : 4,
-        theme,
-      }))
+      (variant === 'outline'
+        ? stringToThemeColorP3String({
+            string: colorSeed ?? '',
+            variant: 5,
+            theme,
+          })
+        : meshBackground))
     : (backgroundColor ?? theme.background.transparent.light);
   const fallbackBorder =
     borderColor ??
