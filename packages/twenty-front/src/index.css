@@ -57,7 +57,8 @@ html.light {
    precomputed because media queries cannot read custom properties. */
 @media (max-width: 768px) {
   html {
-    --t-zoom: calc(var(--t-scale-user, 1) * 1.0769230769230769);
+    /* The workspace scale is for desktop screens: a phone has no room for it. */
+    --t-zoom: 1.0769230769230769;
   }
 }
 
