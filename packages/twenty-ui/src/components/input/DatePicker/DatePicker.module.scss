@@ -32,91 +32,75 @@
   transform: scaleX(-1);
 }
 
-.calendar :global(.react-datepicker) {
+.wheels {
+  margin: var(--t-spacing-2);
+}
+
+.grid {
+  display: grid;
+  gap: var(--t-spacing-0_5);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  padding: var(--t-spacing-2);
+}
+
+.grid[data-readonly] {
+  opacity: 0.6;
+}
+
+.weekday {
+  block-size: var(--t-spacing-8);
+  color: var(--t-font-color-tertiary);
+  font-size: var(--t-font-size-sm);
+  line-height: var(--t-spacing-8);
+}
+
+.day {
   background: transparent;
-  border: none;
-  display: block;
+  block-size: var(--calendar-day-size);
+  border: 0;
+  border-radius: var(--t-border-radius-sm);
+  color: var(--t-font-color-primary);
+  cursor: pointer;
   font-family: var(--t-font-family);
   font-size: var(--t-font-size-md);
-  font-weight: var(--t-font-weight-regular);
-}
-
-.calendar :global(.react-datepicker-popper) {
-  position: relative !important;
-  inset: auto !important;
-  transform: none !important;
-  padding: 0 !important;
-}
-
-.calendar :global(.react-datepicker__triangle),
-.calendar :global(.react-datepicker-wrapper),
-.calendar :global(.react-datepicker__current-month) {
-  display: none;
-}
-
-.calendar :global(.react-datepicker__header) {
-  background: transparent;
-  border: none;
+  font-variant-numeric: tabular-nums;
+  inline-size: var(--calendar-day-size);
   padding: 0;
 }
 
-.calendar :global(.react-datepicker__month-container) {
-  float: none;
-}
-.calendar :global(.react-datepicker__month) {
-  margin: 0;
+.day:hover:not(:disabled) {
+  background: var(--t-background-transparent-light);
 }
 
-.calendar[data-readonly] :global(.react-datepicker__month) {
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-.calendar[data-hide-grid] :global(.react-datepicker__month),
-.calendar[data-hide-grid] :global(.react-datepicker__day-names) {
-  display: none;
-}
-
-.calendar :global(.react-datepicker__day-name) {
-  color: var(--t-font-color-secondary);
-  width: var(--calendar-day-size);
-  height: var(--t-spacing-10);
-  line-height: var(--t-spacing-10);
-  margin: var(--t-spacing-0_5);
-}
-
-.calendar :global(.react-datepicker__day) {
-  width: var(--calendar-day-size);
-  height: var(--calendar-day-size);
-  line-height: var(--calendar-day-size);
-  margin: var(--t-spacing-0_5);
-  color: var(--t-font-color-primary);
-}
-
-.calendar :global(.react-datepicker__day--keyboard-selected) {
-  background-color: inherit;
-}
-
-.calendar :global(.react-datepicker__day--outside-month),
-.calendar :global(.react-datepicker__day:hover) {
-  color: var(--t-font-color-secondary);
-}
-
-.calendar :global(.react-datepicker__day--disabled) {
-  color: var(--t-font-color-light);
+.day:disabled {
   cursor: default;
-  &:hover {
-    color: var(--t-font-color-light);
-  }
 }
 
-.calendar :global(.react-datepicker__day--selected),
-.calendar :global(.react-datepicker__day--in-range),
-.calendar :global(.react-datepicker__day--range-start),
-.calendar :global(.react-datepicker__day--range-end) {
-  background-color: var(--t-accent-accent9);
+.day[data-today] {
+  box-shadow: inset 0 0 0 1px var(--t-border-color-strong);
+}
+
+.day[data-in-range],
+.day[aria-pressed='true'] {
+  background: var(--t-accent-accent9);
+  border-radius: 0;
   color: var(--t-font-color-on-accent);
-  &:hover {
-    color: var(--t-font-color-on-accent);
-  }
+}
+
+.day[data-range-start],
+.day[aria-pressed='true']:not([data-in-range]) {
+  border-end-start-radius: var(--t-border-radius-sm);
+  border-start-start-radius: var(--t-border-radius-sm);
+}
+
+.day[data-range-end],
+.day[aria-pressed='true']:not([data-in-range]) {
+  border-end-end-radius: var(--t-border-radius-sm);
+  border-start-end-radius: var(--t-border-radius-sm);
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--t-font-color-primary);
+  outline-offset: -2px;
 }

@@ -25,6 +25,12 @@ export type { CurrencyPickerTriggerProps } from './CurrencyPicker/types/Currency
 export { DatePicker } from './DatePicker/DatePicker';
 export type { DatePickerHeaderProps } from './DatePicker/types/DatePickerHeaderProps';
 export type { DatePickerProps } from './DatePicker/types/DatePickerProps';
+export { ScrollWheel } from './ScrollWheel/ScrollWheel';
+export type { ScrollWheelProps } from './ScrollWheel/ScrollWheel';
+export { ScrollWheelGroup } from './ScrollWheel/ScrollWheelGroup';
+export type { ScrollWheelGroupProps } from './ScrollWheel/ScrollWheelGroup';
+export { TimeScrollWheels } from './ScrollWheel/TimeScrollWheels';
+export type { TimeScrollWheelsProps } from './ScrollWheel/TimeScrollWheels';
 export { EmojiPicker } from './EmojiPicker/EmojiPicker';
 export type { EmojiPickerProps } from './EmojiPicker/types/EmojiPickerProps';
 export { FilterChip } from './FilterChip/FilterChip';

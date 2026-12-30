@@ -1,0 +1,103 @@
+.group {
+  background: var(--t-background-primary);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-md);
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--t-spacing-1);
+  overflow: hidden;
+  padding-inline: var(--t-spacing-2);
+  position: relative;
+}
+
+// The band that marks the chosen row
+.group::before {
+  background: var(--t-background-transparent-light);
+  border-radius: var(--t-border-radius-sm);
+  block-size: var(--wheel-row, 36px);
+  content: '';
+  inset-block-start: 50%;
+  inset-inline: var(--t-spacing-1);
+  margin-block-start: calc(var(--wheel-row, 36px) / -2);
+  pointer-events: none;
+  position: absolute;
+}
+
+.group[data-empty] .row[aria-selected='true'] {
+  color: var(--t-font-color-tertiary);
+  font-weight: var(--t-font-weight-regular);
+}
+
+.wheel {
+  --wheel-row: 36px;
+
+  block-size: calc(var(--wheel-row) * 3);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+  min-inline-size: var(--t-spacing-12);
+  outline: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: var(--wheel-row);
+  position: relative;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel[data-grow] {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.wheel[aria-disabled='true'] {
+  opacity: 0.5;
+  overflow: hidden;
+}
+
+.row {
+  align-items: center;
+  block-size: var(--wheel-row);
+  box-sizing: border-box;
+  color: var(--t-font-color-tertiary);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-md);
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
+  overflow: hidden;
+  padding-inline: var(--t-spacing-2);
+  scroll-snap-align: center;
+  text-overflow: ellipsis;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.wheel[data-align='start'] .row {
+  justify-content: flex-start;
+}
+
+.row[aria-selected='true'] {
+  color: var(--t-font-color-primary);
+  font-weight: var(--t-font-weight-medium);
+}
+
+.wheel:focus-visible .row[aria-selected='true'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 768px) {
+  .wheel {
+    --wheel-row: 40px;
+  }
+
+  .row {
+    font-size: 16px;
+  }
+}

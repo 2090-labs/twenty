@@ -102,6 +102,7 @@ export const DatePicker = ({
               prevMonthButtonDisabled={header.isPreviousMonthDisabled}
               nextMonthButtonDisabled={header.isNextMonthDisabled}
               hideInput={hideHeaderInput}
+              hideNavigation
             />
           );
         }}

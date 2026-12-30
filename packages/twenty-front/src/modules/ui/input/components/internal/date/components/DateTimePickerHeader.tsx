@@ -85,6 +85,8 @@ type DateTimePickerHeaderProps = {
   hideInput?: boolean;
   onChangeMonth: (month: number) => void;
   onChangeYear: (year: number) => void;
+  // The picker below has its own wheels for month, year and time: the header then keeps only the typed input
+  hideNavigation?: boolean;
 };
 
 export const DateTimePickerHeader = ({
@@ -99,6 +101,7 @@ export const DateTimePickerHeader = ({
   hideInput = false,
   onChangeMonth,
   onChangeYear,
+  hideNavigation = false,
 }: DateTimePickerHeaderProps) => {
   const { t } = useLingui();
   const { timeFormat } = useDateTimeFormat();
@@ -157,7 +160,7 @@ export const DateTimePickerHeader = ({
           <StyledSeparator />
         </>
       )}
-      <StyledTimeRow>
+      <StyledTimeRow style={hideNavigation ? { display: 'none' } : undefined}>
         <Field.Root render={<StyledTimeInputWrapper />}>
           <InputGroup startElement={<IconClock size={TIME_INPUT_ICON_SIZE} />}>
             <Input

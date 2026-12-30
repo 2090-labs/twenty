@@ -19,6 +19,16 @@ import { RelativeDateTimeRangeText } from '@/ui/input/components/internal/date/c
 import { StyledDatePickerContainer } from '@/ui/input/components/internal/date/components/StyledDatePickerContainer';
 import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/hooks/useUserFirstDayOfTheWeek';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
+import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
+import { useTimeInput } from '@/ui/input/components/internal/date/hooks/useTimeInput';
+import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
+import { TimeScrollWheels } from 'twenty-ui/components/input';
+import { themeCssVariables } from 'twenty-ui/theme';
+
+const StyledTimeWheels = styled.div`
+  padding: 0 ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]};
+`;
 
 type DateTimePickerProps = {
   instanceId: string;
@@ -55,6 +65,9 @@ export const DateTimePicker = ({
   hideHeaderInput,
   timeZone,
 }: DateTimePickerProps) => {
+  const { t } = useLingui();
+  const { timeFormat } = useDateTimeFormat();
+  const { isHour12 } = useTimeInput(timeFormat);
   const { userTimezone } = useUserTimezone();
   const { userFirstDayOfTheWeek } = useUserFirstDayOfTheWeek();
   const resolvedTimeZone = timeZone ?? userTimezone;
@@ -168,12 +181,29 @@ export const DateTimePicker = ({
                 prevMonthButtonDisabled={header.isPreviousMonthDisabled}
                 nextMonthButtonDisabled={header.isNextMonthDisabled}
                 hideInput={hideHeaderInput}
+                hideNavigation
                 onChangeMonth={header.onMonthChange}
                 onChangeYear={header.onYearChange}
               />
             );
           }}
         />
+      )}
+      {!isRelative && (
+        <StyledTimeWheels>
+          <TimeScrollWheels
+            label={t`Time`}
+            hourLabel={t`Hour`}
+            minuteLabel={t`Minute`}
+            periodLabel={t`AM or PM`}
+            is24Hour={!isHour12}
+            hour={dateToUse.hour}
+            minute={dateToUse.minute}
+            onTimeChange={({ hour, minute }) =>
+              onChange?.(dateToUse.with({ hour, minute }))
+            }
+          />
+        </StyledTimeWheels>
       )}
       {clearable && <DatePickerClearButton onClear={onClear} />}
     </StyledDatePickerContainer>

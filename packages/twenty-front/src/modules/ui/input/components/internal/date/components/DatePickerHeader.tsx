@@ -38,6 +38,8 @@ type DatePickerHeaderProps = {
   prevMonthButtonDisabled: boolean;
   nextMonthButtonDisabled: boolean;
   hideInput?: boolean;
+  // The picker below has its own wheels for month and year: the header then keeps only the typed input
+  hideNavigation?: boolean;
 };
 
 export const DatePickerHeader = ({
@@ -52,6 +54,7 @@ export const DatePickerHeader = ({
   prevMonthButtonDisabled,
   nextMonthButtonDisabled,
   hideInput = false,
+  hideNavigation = false,
 }: DatePickerHeaderProps) => {
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -68,7 +71,9 @@ export const DatePickerHeader = ({
   return (
     <>
       {!hideInput && <DatePickerInput date={date} onChange={onChange} />}
-      <StyledCustomDatePickerHeader>
+      <StyledCustomDatePickerHeader
+        style={hideNavigation ? { display: 'none' } : undefined}
+      >
         <Select
           dropdownId={monthSelectDropdownId}
           options={getMonthSelectOptions(userLocale)}
