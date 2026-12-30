@@ -138,14 +138,16 @@ export const ScrollWheel = ({
       return;
     }
 
-    if (!(event.key in steps)) {
+    const step = steps[event.key];
+
+    if (step === undefined) {
       return;
     }
 
     event.preventDefault();
     event.stopPropagation();
 
-    const nextIndex = clampIndex(steps[event.key]);
+    const nextIndex = clampIndex(step);
 
     if (nextIndex !== index) {
       onIndexChange(nextIndex);
